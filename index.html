@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Révision Permis C / CE — CAP CRM 2026-2027</title>
+<style>
+:root{
+  --orange:#f97316; --orange-d:#ea580c; --bleu:#0f2b46; --bleu2:#163a5c;
+  --fond:#eef2f6; --carte:#ffffff; --txt:#1c2733; --gris:#5b6b7b;
+  --vert:#15803d; --rouge:#dc2626; --ombre:0 4px 14px rgba(15,43,70,.15);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fond);color:var(--txt);}
+.ecran{display:none;min-height:100vh;min-height:100dvh;flex-direction:column;}
+.ecran.actif{display:flex;}
+.haut{position:sticky;top:0;z-index:20;background:var(--bleu);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--ombre);}
+.haut h1{font-size:1.02rem;margin:0;flex:1;font-weight:700;line-height:1.25;}
+.haut .retour{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 14px;font-size:.95rem;cursor:pointer;white-space:nowrap;}
+.haut .retour:active{background:rgba(255,255,255,.3);}
+.corps{flex:1;padding:16px 14px 90px;max-width:760px;width:100%;margin:0 auto;}
+.bouton{display:block;width:100%;border:0;border-radius:14px;padding:16px 14px;font-size:1.08rem;font-weight:700;cursor:pointer;color:#fff;background:var(--orange);box-shadow:var(--ombre);margin:10px 0;text-align:center;transition:transform .08s;}
+.bouton:active{transform:scale(.98);}
+.bouton.secondaire{background:var(--bleu);}
+.bouton.tertiaire{background:#fff;color:var(--bleu);border:2px solid var(--bleu);}
+.bouton:disabled{opacity:.45;cursor:default;}
+.sous-titre{color:var(--gris);font-size:.92rem;margin:6px 2px 12px;}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grille-fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.carte-fiche{position:relative;background:var(--carte);border:2px solid var(--bleu);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;box-shadow:var(--ombre);}
+.carte-fiche:active{transform:scale(.97);}
+.carte-fiche .num{font-size:1.5rem;font-weight:800;color:var(--orange);}
+.carte-fiche .titre{font-size:.8rem;color:var(--gris);margin-top:4px;line-height:1.3;}
+.carte-fiche .score{margin-top:8px;font-size:.78rem;font-weight:700;color:var(--vert);}
+.carte-fiche .score.elim{color:var(--rouge);}
+
+.accueil{background:linear-gradient(180deg,#0d2438 0%,#123a5e 55%,#1d5c8a 100%);color:#fff;justify-content:flex-end;position:relative;overflow:hidden;}
+.scene{position:absolute;inset:0;width:100%;height:100%;}
+.accueil .contenu{position:relative;z-index:2;width:100%;max-width:520px;margin:0 auto;padding:24px 18px 30px;display:flex;flex-direction:column;gap:14px;}
+.accueil .logo-txt{text-align:center;font-weight:800;font-size:1.5rem;text-shadow:0 2px 8px rgba(0,0,0,.5);letter-spacing:.5px;}
+.accueil .logo-txt small{display:block;font-size:.85rem;font-weight:500;opacity:.9;margin-top:4px;}
+.accueil .bouton{font-size:1.15rem;padding:18px;}
+.signature{position:absolute;bottom:10px;right:14px;z-index:3;color:#000;font-size:.85rem;font-weight:600;cursor:pointer;background:rgba(255,255,255,.55);padding:4px 10px;border-radius:8px;}
+.voile{position:fixed;inset:0;background:rgba(6,18,30,.88);z-index:50;display:none;align-items:center;justify-content:center;padding:20px;}
+.voile.ouvert{display:flex;}
+.voile .boite{background:#fff;border-radius:16px;max-width:420px;width:100%;max-height:80vh;overflow:auto;padding:20px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+.voile .fermer{position:absolute;top:10px;right:10px;background:var(--bleu);color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;font-weight:800;}
+.voile h2{margin:0 0 12px;color:var(--bleu);font-size:1.1rem;}
+.voile li{margin:6px 0;}
+
+.fiche-cours{background:var(--carte);border-radius:16px;padding:16px;box-shadow:var(--ombre);margin-bottom:14px;}
+.fiche-cours h2{margin:0 0 4px;color:var(--bleu);font-size:1.15rem;}
+.fiche-cours h3{margin:16px 0 6px;color:var(--orange-d);font-size:1rem;}
+.fiche-cours ul{margin:6px 0;padding-left:20px;}
+.fiche-cours li{margin:5px 0;line-height:1.45;font-size:.95rem;}
+.imp{color:var(--rouge);font-weight:700;}
+.memo{background:#fff7ed;border:2px solid var(--orange);border-radius:12px;padding:12px 14px;margin-top:16px;}
+.memo h4{margin:0 0 6px;color:var(--orange-d);font-size:.95rem;text-transform:uppercase;letter-spacing:.5px;}
+.memo ul{padding-left:18px;margin:0;}
+.memo li{font-size:.9rem;}
+.mode-examen{background:#e8f0fe;border:2px solid var(--bleu);border-radius:12px;padding:12px 14px;margin-top:14px;}
+.mode-examen h4{margin:0 0 6px;color:var(--bleu);font-size:.95rem;text-transform:uppercase;letter-spacing:.5px;}
+.mode-examen ol{margin:0;padding-left:20px;}
+.mode-examen li{margin:6px 0;font-size:.93rem;font-style:italic;}
+
+.qcm-carte{background:var(--carte);border-radius:16px;padding:18px;box-shadow:var(--ombre);}
+.qcm-num{color:var(--orange-d);font-weight:800;font-size:.9rem;text-transform:uppercase;letter-spacing:.5px;}
+.qcm-question{font-size:1.05rem;font-weight:600;line-height:1.5;margin:8px 0 4px;min-height:64px;}
+.qcm-illu{font-size:.78rem;color:var(--gris);font-style:italic;margin-bottom:6px;}
+.qcm-rep{font-size:1.05rem;font-weight:800;color:var(--vert);margin:8px 0;}
+.champ-rep{width:100%;padding:14px;font-size:1.05rem;border:2px solid var(--bleu);border-radius:12px;margin-top:8px;}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.vf .bouton{margin:0;padding:14px;}
+.resultat-ligne{margin:6px 0;padding:10px 12px;border-radius:10px;background:#f4f6f8;font-size:.93rem;line-height:1.45;}
+.resultat-ligne.ok{border-left:5px solid var(--vert);}
+.resultat-ligne.ko{border-left:5px solid var(--rouge);}
+.rep-user-barré{text-decoration:line-through;color:var(--rouge);}
+.bonne-rep{color:var(--vert);font-weight:800;}
+.barre-bas{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--bleu);padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:30;box-shadow:0 -4px 14px rgba(15,43,70,.12);}
+.score-live{font-weight:800;color:var(--bleu);font-size:1rem;flex:1;line-height:1.3;}
+.score-live .pts{color:var(--orange-d);}
+.score-live .elim{color:var(--rouge);}
+.barre-bas .bouton{width:auto;margin:0;padding:14px 22px;min-width:130px;}
+.chrono{position:fixed;top:0;right:0;z-index:25;background:var(--orange);color:#fff;font-weight:800;padding:8px 14px;border-radius:0 0 0 12px;font-size:1.05rem;box-shadow:var(--ombre);}
+.chrono.alerte{background:var(--rouge);animation:pulse 1s infinite;}
+@keyframes pulse{50%{opacity:.55;}}
+.scroll-h{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch;}
+.scroll-h .slide{flex:0 0 100%;scroll-snap-align:center;}
+.nav-slide{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;}
+.nav-slide button{background:var(--bleu);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;}
+.nav-slide button:disabled{opacity:.35;}
+.nav-slide .position{font-weight:700;color:var(--gris);}
+.accordeon{background:var(--carte);border-radius:14px;box-shadow:var(--ombre);margin-bottom:10px;overflow:hidden;}
+.accordeon>button{width:100%;border:0;background:var(--bleu);color:#fff;font-weight:700;padding:13px 14px;font-size:1rem;cursor:pointer;text-align:left;display:flex;justify-content:space-between;}
+.accordeon>button .badge{color:#ffd9b3;font-size:.85rem;}
+.accordeon .contenu{display:none;padding:6px 14px 12px;}
+.accordeon.ouvert .contenu{display:block;}
+.ligne-qr{display:grid;grid-template-columns:1fr;gap:2px;padding:10px 0;border-bottom:1px dashed #d7dee6;}
+.ligne-qr:last-child{border-bottom:0;}
+.ligne-qr .q{font-size:.92rem;line-height:1.4;}
+.ligne-qr .r{font-size:.92rem;font-weight:800;color:var(--vert);margin-top:3px;}
+.ligne-qr .r.illu{color:var(--gris);font-style:italic;font-weight:500;}
+.oral-carte{background:var(--carte);border-radius:16px;padding:18px;box-shadow:var(--ombre);text-align:center;}
+.oral-q{font-size:1.15rem;font-weight:700;line-height:1.5;margin:10px 0;}
+.oral-r{display:none;background:#e8f0fe;border-radius:12px;padding:14px;margin-top:12px;text-align:left;font-size:.98rem;line-height:1.5;}
+.oral-r.visible{display:block;}
+.source{font-size:.75rem;color:var(--gris);text-align:center;margin:18px 0 0;line-height:1.5;}
+@media (min-width:700px){
+  .corps{padding-top:24px;}
+  .accueil .contenu{max-width:560px;}
+  .qcm-question{font-size:1.15rem;}
+}
+</style>
+</head>
+<body>
+
+<section id="ecran-accueil" class="ecran accueil actif">
+  <svg class="scene" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0d2438"/><stop offset=".5" stop-color="#14486f"/><stop offset="1" stop-color="#2d7bb0"/>
+      </linearGradient>
+      <linearGradient id="route" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3c4a58"/><stop offset="1" stop-color="#232c36"/>
+      </linearGradient>
+    </defs>
+    <rect width="800" height="600" fill="url(#ciel)"/>
+    <circle cx="640" cy="110" r="46" fill="#ffd88a" opacity=".9"/>
+    <rect y="330" width="800" height="60" fill="#0a1a28" opacity=".55"/>
+    <path d="M0 330 L800 330 L800 360 L0 360 Z" fill="#5b6b7b" opacity=".4"/>
+    <rect y="360" width="800" height="240" fill="url(#route)"/>
+    <g stroke="#f4d03f" stroke-width="6" stroke-dasharray="34 30" opacity=".85">
+      <line x1="400" y1="600" x2="410" y2="360"/>
+      <line x1="140" y1="600" x2="330" y2="362"/>
+      <line x1="660" y1="600" x2="480" y2="362"/>
+    </g>
+    <g transform="translate(180,395)">
+      <rect x="150" y="-10" width="330" height="140" rx="10" fill="#d8dde3" stroke="#aab3bc" stroke-width="3"/>
+      <rect x="150" y="-10" width="330" height="52" rx="10" fill="#eef1f4"/>
+      <text x="315" y="70" text-anchor="middle" font-family="Arial" font-size="44" font-weight="bold" fill="#f97316">AFTRAL</text>
+      <rect x="150" y="112" width="330" height="18" fill="#7d8790"/>
+      <g>
+        <circle cx="195" cy="140" r="26" fill="#161c22"/><circle cx="195" cy="140" r="11" fill="#8b949c"/>
+        <circle cx="265" cy="140" r="26" fill="#161c22"/><circle cx="265" cy="140" r="11" fill="#8b949c"/>
+        <circle cx="445" cy="140" r="26" fill="#161c22"/><circle cx="445" cy="140" r="11" fill="#8b949c"/>
+      </g>
+      <g>
+        <path d="M-10 -10 h150 a14 14 0 0 1 14 14 v116 h-164 z" fill="#f97316"/>
+        <path d="M-10 -10 h56 l18 40 v76 h-74 z" fill="#20303f"/>
+        <rect x="49" y="30" width="6" height="86" fill="#e8eef4" opacity=".35"/>
+        <rect x="-14" y="118" width="168" height="14" fill="#b84e0f"/>
+        <rect x="140" y="20" width="14" height="14" fill="#fff" opacity=".85"/>
+        <circle cx="-24" cy="120" r="27" fill="#161c22"/><circle cx="-24" cy="120" r="11" fill="#8b949c"/>
+      </g>
+      <rect x="-30" y="-30" width="470" height="16" fill="#fff" opacity=".08"/>
+    </g>
+  </svg>
+  <div class="contenu">
+    <div class="logo-txt">RÉVISION PERMIS C / CE<small>CAP Conducteur Routier de Marchandises — 2026-2027</small></div>
+    <button class="bouton" onclick="aller('ecran-oral-menu')">Fiches orales</button>
+    <button class="bouton secondaire" onclick="aller('ecran-ecrites-menu')">Questions écrites</button>
+    <button class="bouton tertiaire" onclick="ouvrirReponses()">Réponses (corrigé des fiches 1 à 20)</button>
+  </div>
+  <div class="signature" onclick="ouvrirCredits()">créé par la classe cap crm 2026-2027</div>
+</section>
+
+<section id="ecran-credits" class="ecran">
+  <div class="haut"><h1>Participants au projet</h1><button class="retour" onclick="retour()">X</button></div>
+  <div class="corps">
+    <div class="fiche-cours">
+      <h2>Classe CAP CRM 2026-2027</h2>
+      <p class="sous-titre">Élèves ayant participé à la création de cette application :</p>
+      <ul id="liste-participants"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="ecran-oral-menu" class="ecran">
+  <div class="haut"><h1>Fiches orales</h1><button class="retour" onclick="retour()">← Accueil</button></div>
+  <div class="corps">
+    <p class="sous-titre">Interrogation orale de l'examen hors circulation : 1 fiche tirée au sort parmi les 12 fiches officielles.</p>
+    <button class="bouton" onclick="aller('ecran-oral-cours-liste')">Cours — réviser les fiches 1 à 12</button>
+    <button class="bouton secondaire" onclick="aller('ecran-oral-questions-liste')">Questions — s'entraîner à l'oral</button>
+  </div>
+</section>
+
+<section id="ecran-oral-cours-liste" class="ecran">
+  <div class="haut"><h1>Cours — fiches orales 1 à 12</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps"><div id="liste-cours"></div></div>
+</section>
+
+<section id="ecran-oral-cours-fiche" class="ecran">
+  <div class="haut"><h1 id="titre-cours-fiche">Fiche</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps" id="contenu-cours-fiche"></div>
+</section>
+
+<section id="ecran-oral-questions-liste" class="ecran">
+  <div class="haut"><h1>Questions orales — choisir un thème</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps">
+    <button class="bouton secondaire" onclick="demarrerOral(0)">Mélange : les 12 fiches</button>
+    <div class="grille-fiches" id="grille-oral-fiches"></div>
+  </div>
+</section>
+
+<section id="ecran-oral-question" class="ecran">
+  <div class="haut"><h1 id="titre-oral-question">Question orale</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps">
+    <div class="oral-carte">
+      <div class="qcm-num" id="oral-progression"></div>
+      <div class="oral-q" id="oral-q"></div>
+      <button class="bouton" id="btn-voir-oral" onclick="voirReponseOrale()">Voir la réponse attendue</button>
+      <div class="oral-r" id="oral-r"></div>
+      <div class="grille2" style="margin-top:14px;">
+        <button class="bouton tertiaire" onclick="oralNav(-1)">← Précédente</button>
+        <button class="bouton" onclick="oralNav(1)">Suivante →</button>
+      </div>
+      <p class="sous-titre" style="text-align:center;margin-top:12px;">Sans chrono ni score — entraînement libre.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ecran-ecrites-menu" class="ecran">
+  <div class="haut"><h1>Questions écrites</h1><button class="retour" onclick="retour()">← Accueil</button></div>
+  <div class="corps">
+    <p class="sous-titre">Choisissez votre catégorie. À l'examen : 10 questions, 6 minutes maximum, 5 fautes ou plus = éliminatoire.</p>
+    <button class="bouton" onclick="choisirCategorie('C')">Question écrite C</button>
+    <button class="bouton secondaire" onclick="choisirCategorie('CE')">Question écrite CE</button>
+  </div>
+</section>
+
+<section id="ecran-mode" class="ecran">
+  <div class="haut"><h1 id="titre-mode">Question écrite</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps">
+    <button class="bouton" onclick="demarrerQuiz()">Quiz — questions au hasard, sans chrono</button>
+    <button class="bouton secondaire" onclick="ouvrirFichesExam()">Question / Réponse examen — 1 fiche, 6 minutes</button>
+  </div>
+</section>
+
+<section id="ecran-fiches" class="ecran">
+  <div class="haut"><h1 id="titre-fiches">Choisir une fiche (1 à 20)</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps">
+    <p class="sous-titre" id="legende-scores">Votre dernier meilleur score s'affiche sous chaque fiche.</p>
+    <div class="grille-fiches" id="grille-fiches"></div>
+  </div>
+</section>
+
+<section id="ecran-examen" class="ecran">
+  <div class="chrono" id="chrono">6:00</div>
+  <div class="haut"><h1 id="titre-examen">Fiche</h1><button class="retour" onclick="quitterExamen()">←</button></div>
+  <div class="corps">
+    <div class="nav-slide">
+      <button id="btn-prev" onclick="slideNav(-1)">←</button>
+      <span class="position" id="position-slide"></span>
+      <button id="btn-next" onclick="slideNav(1)">→</button>
+    </div>
+    <div class="scroll-h" id="scroll-questions"></div>
+    <p class="sous-titre" style="text-align:center;">Faites défiler les questions de droite à gauche, puis appuyez sur « Corriger ».</p>
+  </div>
+  <div class="barre-bas">
+    <div class="score-live" id="score-examen"></div>
+    <button class="bouton" id="btn-corriger-examen" onclick="corrigerExamen()">Corriger</button>
+    <button class="bouton secondaire" id="btn-continuer-examen" onclick="finExamen()" style="display:none;">Continuer</button>
+  </div>
+</section>
+
+<section id="ecran-quiz" class="ecran">
+  <div class="haut"><h1 id="titre-quiz">Quiz</h1><button class="retour" onclick="quitterQuiz()">←</button></div>
+  <div class="corps" id="zone-quiz"></div>
+  <div class="barre-bas">
+    <div class="score-live" id="score-quiz"></div>
+    <button class="bouton" id="btn-continuer-quiz" onclick="quizSuivant()">Continuer</button>
+  </div>
+</section>
+
+<section id="ecran-reponses-cat" class="ecran">
+  <div class="haut"><h1>Réponses — catégorie</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps">
+    <p class="sous-titre">Toutes les questions des fiches 1 à 20 avec leurs réponses officielles en face.</p>
+    <button class="bouton" onclick="choisirReponses('C')">Catégorie C</button>
+    <button class="bouton secondaire" onclick="choisirReponses('CE')">Catégorie CE</button>
+  </div>
+</section>
+
+<section id="ecran-reponses" class="ecran">
+  <div class="haut"><h1 id="titre-reponses">Corrigé</h1><button class="retour" onclick="retour()">←</button></div>
+  <div class="corps" id="liste-reponses"></div>
+</section>
+
+<div class="voile" id="voile-credits">
+  <div class="boite">
+    <button class="fermer" onclick="fermerVoile()">X</button>
+    <h2>Créé par la classe CAP CRM 2026-2027</h2>
+    <p class="sous-titre">Participants au projet :</p>
+    <ul id="liste-participants-voile"></ul>
+    <h2 style="margin-top:16px;">Sources officielles</h2>
+    <p style="font-size:.85rem;line-height:1.5;">Questions écrites et réponses : « Interrogation écrite de l'examen du permis de conduire — Catégories C et CE », questionnement officiel DSCR (Référentiel pour l'éducation à la sécurité routière), copies diffusées par le CESR (cesr20.fr).<br>
+    Fiches orales : « Guide de l'interrogation orale des permis BE, C, CE, D1, D, D1E, DE » et « Fiches orales groupe lourd », documents officiels de la Délégation à la Sécurité et à la Circulation routières (Ministère de l'Intérieur).<br>
+    Aucune question ni fiche n'a été inventée.</p>
+  </div>
+</div>
+
+<script>
+const PARTICIPANTS = ["Prénom NOM (à compléter)", "Prénom NOM (à compléter)", "Prénom NOM (à compléter)", "Prénom NOM (à compléter)"];
+
+const DATA = {"C":{"1":[["Une plaque orange sans aucune inscription, placée à l’arrière d’un camion signifie qu’il s’agit d’un transport de matières dangereuses circulant à vide. Vrai ou Faux ?","FAUX"],["Cette limitation de vitesse peut-elle concerner les véhicules autres que les trains routiers, trains doubles et véhicules articulés ?","OUI"],["Si, dans la même journée, vous conduisez un véhicule avec un chronotachygraphe à disque après avoir conduit un véhicule avec un chronotachygraphe numérique, devez-vous utiliser un disque vierge ?","OUI"],["Le châssis d’un véhicule lourd est principalement constitué de longerons et de … ?","TRAVERSES"],["Quel est le document, lié à l’entreprise, qui doit se trouver dans un camion, de plus de 6 t de PMA et de plus de 3,5 t de charge utile, qui effectue un transport de marchandises pour compte d’autrui ?","COPIE CONFORME LICENCE COMMUNAUTAIRE"],["Quelle est la charge utile d’un véhicule dont le PTAC est de 19 t et le poids à vide de 7 t ?","12 T"],["Votre véhicule (isolé) a un PTAC de 16 t. Sur route prioritaire à double sens, quelle est la vitesse maximale autorisée ?","80 KM/H"],["Un conducteur effectuant un transport de matières dangereuses dans un véhicule fourgon doit-il obligatoirement avoir suivi une formation particulière ?","OUI"],["Vous avez interrompu votre conduite pendant 1 h 15 mn. Ce temps peut-il être pris en compte pour le calcul du temps de repos journalier ?","NON"],["Dans un camion neuf, le conducteur doit-il obligatoirement attacher sa ceinture de sécurité ?","OUI"]],"2":[["Quand je circule en Espagne, quel numéro de téléphone est-il conseillé d’utiliser pour appeler les secours à partir d’un portable ?","112"],["Débrancher ou modifier les réglages du limiteur de vitesse peut entraîner une suspension du permis de conduire, même s’il n’y a pas eu d’excès de vitesse constaté. Vrai ou Faux ?","VRAI"],["Après 3 h de conduite continue, s’arrêter 10 mn sur un parking est-il considéré comme une pause ?","NON"],["Ce signal concerne-t-il uniquement les véhicules affectés au transport de marchandises excédant 3 500 kg de PTAC ?","NON"],["La licence de transport intérieur permet d’effectuer des transports de tout tonnage à condition de rester en France. Vrai ou Faux ?","FAUX"],["Vous chargez du sable dans un véhicule isolé, quelle est la charge maximale autorisée sur l’essieu le plus chargé du groupe d’essieux moteur ?","11,5 T"],["Vous conduisez un camion neuf de 19 t de PTAC. A quelle vitesse êtes-vous limité en agglomération, sur une portion de route relevée à 70 km/h ?","50 km/h"],["Certains éléments de la chaîne cinématique nécessitent d’être vidangés ou … ?","GRAISSES"],["Vous attendez votre tour pour décharger sans connaître le temps d’attente. Sur quel symbole devez-vous positionner le sélecteur d’activité du chronotachygraphe ?","__ILLU__"],["Une pierre coincée entre deux roues jumelées peut entraîner l’éclatement d’un pneumatique. Vrai ou Faux ?","VRAI"]],"3":[["Citez un type d’extincteur utilisé pour éteindre une voiture en flamme","POUDRE"],["En France, à partir de quelle quantité d’alcool pur par litre de sang un conducteur de camion encourt-il une sanction ?","0,50 GR/L"],["La descente dangereuse annoncée possède-t-elle un dénivelé de 100 mètres pour chaque kilomètre parcouru ?","OUI"],["Vous avez perdu votre « carte conducteur », pouvez-vous conduire en utilisant la carte « entreprise » que possède votre employeur ?","NON"],["Effectuer un transport sous le régime « TIR » permet de simplifier les formalités douanières. Vrai ou Faux ?","VRAI"],["Vous conduisez un camion comportant une caisse bâchée. Quelle peut-être sa largeur maximale ?","2 M 55"],["Vous conduisez un camion neuf de 26 t de PTAC. A quelle vitesse êtes-vous limité sur autoroute ?","90 KM/H"],["Qu’aspire le moteur diesel lors du premier temps appelé « admission » ?","AIR"],["En règle générale; quelle est la durée minimale normale (non réduite) de repos hebdomadaire pour un conducteur de camion ?","45 H"],["Vous chargez du gravier. Vous voulez connaître la charge maximale autorisée par essieu, vous pouvez la trouver sur la plaque du constructeur. Vrai ou Faux ?","VRAI"]],"4":[["Le modèle allemand, italien ou espagnol d’un constat européen d’accident, comporte-t-il les mêmes rubriques que le modèle français ?","Oui"],["Je possède les catégories B – C et CE. Conduire ma voiture personnelle après avoir pris de la drogue peut entraîner la perte de la catégorie B de mon permis de conduire uniquement. Vrai ou Faux ?","FAUX"],["Au bout de combien de jours, au maximum, l’entreprise doit-elle « télécharger » les données de votre carte conducteur","28 JOURS"],["Le temps de conduite pour venir à l’entreprise, le matin, avec votre véhicule personnel doit-il être ajouté au temps de conduite de votre véhicule lourd ?","NON"],["Comment appelle-t-on les transports exécutés à titre onéreux servant à transporter les marchandises de sa propre entreprise ?","PRIVEE"],["Quelle est la longueur maximale d’un camion isolé à 2 essieux ?","12 M"],["Vous conduisez un camion neuf de 19 t de PTAC. A quelle vitesse êtes-vous limité sur route non prioritaire ?","80 km/h"],["Ce signal concerne-t-il les véhicules affectés au transport de produits dangereux ou au transport de produits explosifs ?","OUI"],["Le turbocompresseur a pour fonction de diminuer l’air admis dans les cylindres ?","NON"],["Après une utilisation intense, quel type de ralentisseur peut provoquer un incendie dès l’arrêt ?","ELECTRIQUE"]],"5":[["Le signal de détresse peut-il remplacer le triangle de présignalisation pour un véhicule d’un PTAC de plus de 3,5 t ?","NON"],["Le non-respect des limitations de tonnage pour le passage sur les ponts peut-il entraîner une suspension du permis de conduire ?","OUI"],["En double équipage, le temps passé sur la couchette d’un véhicule en circulation, est-il considéré comme repos journalier ?","NON"],["Cette signalisation de présignalisation peut annoncer une barrière de dégel : Vrai ou Faux ?","VRAI"],["Suite au contrôle technique périodique, quelle lettre figure sur le certificat d’immatriculation lorsque celui-ci est accepté ?","A"],["En règle générale, quel est le PTAC maximal d’un véhicule isolé comportant 2 essieux ?","19 T"],["Vous conduisez un camion neuf de 7,5 t de PTAC. Quand finit l’interdiction de circulation en fin de semaine ?","DIMANCHE 22 H"],["Le circuit d’alimentation d’un moteur diesel se compose, entre autres éléments, de deux pompes : l’une est dite pompe d’injection haute pression, l’autre est dite pompe … ?","POMPE D'ALIMENTATION"],["Votre véhicule est équipé d’un chronotachygraphe numérique. Vous avez perdu votre carte « conducteur », combien de jours, au maximum, pouvez-vous conduire sans carte ?","15 JOURS"],["Dans un camion neuf, le passager doit-il obligatoirement attacher sa ceinture de sécurité ?","OUI"]],"6":[["Dans une longue descente, en cas de rupture de freins, si j’utilise une voie de détresse, le véhicule que je conduis sera-t-il gravement endommagé ?","NON"],["Quel symbole devez-vous afficher sur l’écran du chronotachygraphe numérique lorsque vous nettoyer votre véhicule ?","__ILLU__"],["La règlementation sociale européenne s’applique-t-elle à un conducteur non salarié propriétaire de son véhicule ?","OUI"],["Ce signal concerne-t-il uniquement les véhicules isolés ?","NON"],["Pour un camion carrossé dans un atelier agréé, quel est le délai maximal pour le présenter à la première visite technique ?","1 AN"],["Dans la définition du poids à vide, les différents réservoirs sont-ils remplis ?","OUI"],["Hors agglomération, sur une route à double sens, vous suivez un camion à 70 km/h. Quelle intervalle de sécurité minimum devez-vous respecter ?","50 M"],["Les filtres à carburant ou filtres principaux sont situés entre la pompe d’alimentation et la pompe à injection haute pression. Vrai ou Faux ?","VRAI"],["Le conducteur doit pouvoir présenter les preuves de son activité pour la journée en cours et pour les … jours précédents ?","28 JOURS"],["Au-delà de quel PTAC les véhicules de transport de marchandises doivent-ils être équipés d’un dispositif complémentaire de signalisation arrière ?","6 T"]],"7":[["En cas d’accident dans lequel votre véhicule est en cause, les forces de l’ordre peuvent-elles saisir votre carte « conducteur » ?","OUI"],["Quelle est la catégorie du permis exigée pour conduire un tracteur « en solo » de 10 t de PTAC et de 38 t de PTRA quand il circule non attelé d’une semi-remorque ?","C"],["Le conducteur peut-il bâcher ou débâcher son véhicule pendant une pause ?","NON"],["Je circule avec un véhicule mesurant 2,30 m de large. A hauteur de ce signal, puis-je continuer sur cette route ?","OUI"],["Comment s’appelle le document qui doit accompagner la marchandise lors de tout transport pour compte d’autrui ?","LETTRE DE VOITURE"],["Quelle est la longueur maximale d’un camion isolé à 3 essieux ?","12 M"],["Votre camion, en charge, transporte des denrées périssables, avez-vous le droit de continuer votre trajet le samedi après 22 h ?","OUI"],["L’embrayage est un organe mécanique nécessaire au passage des vitesses sur les seules boîtes mécaniques ?","NON"],["Quand le repos journalier est fractionné, quelle doit être la durée minimale totale de ce repos ?","12 H"],["Vous suivez un véhicule dont les dispositifs réfléchissants sont triangulaires. Ce véhicule est probablement un véhicule isolé. Vrai ou Faux ?","FAUX"]],"8":[["Avec votre véhicule, vous avez détérioré des panneaux de signalisation. Devez-vous obligatoirement le signaler à votre compagnie d’assurance ?","OUI"],["Ce signal m’annonce-t-il une voie de détresse qui sera située sur ma gauche ?","NON"],["Quelle est la durée maximale autorisée de conduite continue pour un conducteur de camion ?","4 H 30"],["Quel symbole devez-vous afficher sur l’écran du chronotachygraphe numérique lorsque vous partez déjeuner ?","__ILLU__"],["Faut-il un seul certificat d’immatriculation pour un ensemble de véhicules constitué d’un camion de 19 t de PTAC auquel on a attelé une bétonnière sur roues de 400 kg ?","OUI"],["En règle générale, le chargement peut-il dépasser l’aplomb avant du véhicule ?","NON"],["Au-dessous de quelle hauteur libre d’un pont celle-ci sera-t-elle signalée ?","4 M 30"],["Circuler avec un seul pneu lisse ou détérioré peut entraîner l’immobilisation du véhicule jusqu’à son remplacement. Vrai ou Faux ?","VRAI"],["La marche arrière sert à inverser le sens de rotation de l’arbre de transmission ?","OUI"],["Le circuit électrique alimentant le chronotachygraphe est-il indépendant du circuit alimentant le coupe-batterie ?","OUI"]],"9":[["Les accidents corporels entre un poids lourd et une voiture sont majoritairement des accidents avec des véhicules circulant dans le même sens. Vrai ou Faux ?","VRAI"],["Je circule, à vide, avec un véhicule de 5 tonnes de poids à vide et de 15 tonnes de PTAC. A hauteur de ce signal, puis-je passer ?","NON"],["Un premier arrêt de 15 mn sur un parking peut-il être considéré comme une pause ?","OUI"],["Quel symbole devez-vous afficher sur l’écran du chronotachygraphe numérique lors des vérifications du véhicule avant le départ ?","__ILLU__"],["Que signifie la mention « TIR » placée sur une plaque à l’arrière du véhicule ?","TRANSIT INTERNATIONAL ROUTIER"],["Le poids réel d’un véhicule peut-il être égal à son PTAC ?","OUI"],["En agglomération, vous suivez un camion. Quel intervalle de sécurité minimum devez-vous respecter ?","2 SECONDES"],["Dans une entreprise, le chargement est effectué par un manutentionnaire. Une fois terminé, vous appartient-il d’effectuer le contrôle de l’arrimage avant de démarrer ?","OUI"],["Un pont court permet d’obtenir un couple plus important et une vitesse du véhicule plus faible. Vrai ou Faux ?","VRAI"],["Quelle est la périodicité des vérifications techniques obligatoires pour les chronotachygraphes ?","2 ANS"]],"10":[["Si une partie de votre chargement est tombée sur la chaussée, par quel dispositif obligatoire devez-vous prévenir les autres usagers ?","TRIANGLE DE PRESIGNALISATION"],["Après l’obtention (hors diplômes professionnels) de votre premier permis de conduire du groupe lourd, quelle formation devez-vous effectuer avant de pouvoir conduire un véhicule dans le cadre d’un transport public de marchandises ?","FIMO"],["Si vous avez à imprimer un ticket à partir d’un chronotachygraphe numérique, devez-vous inscrire votre nom sur le ticket, si votre carte « conducteur » est insérée dans l’appareil au moment de l’impression ?","NON"],["Quelle est la durée de validité de votre carte « conducteur » ?","5 ANS"],["La dernière visite technique de votre camion date de 8 mois. Etes-vous en infraction en le conduisant ?","NON"],["En règle générale, quel est le PTAC maximal d’un véhicule isolé de 3 essieux ?","26 T"],["En général, un véhicule tracteur en solo est-il soumis aux mêmes limitations de vitesse que s’il est attelé ?","OUI"],["Ce signal peut-il concerner les véhicules Transportant une faible quantité de produits polluants ?","OUI"],["Le mécanisme de l’assistance de direction comprend une « bielle pendante ». Vrai ou Faux ?","VRAI"],["En cas d’obligation, une paire de chaînes à neige doit être montée sur les roues motrices ou sur les roues directrices ?","MOTRICES"]],"11":[["Un chiffre doublé (ex : 33) dans le rectangle du haut de la plaque orange placée à l’arrière d’un camion signifie : « produit de nature à polluer les eaux ». Vrai ou Faux ?","NON"],["Avec le permis C, quel est le PTAC maximum de la remorque que vous pouvez atteler derrière votre camion ?","750 KG"],["Le conducteur d’un véhicule de dépannage, est-il soumis à la règlementation sociale européenne, dans un rayon de 100 km autour de son point d’attache ?","NON"],["Un conducteur peut-il demander une copie papier des données numériques, liées à son activité, qui sont conservées dans l’entreprise ?","OUI"],["La lettre de voiture doit détailler la nature des marchandises transportées. Vrai ou Faux ?","VRAI"],["Quelle est la charge utile d’un véhicule dont le PTAC est de 32 t et le poids à vide de 9 t ?","23 T"],["Sur le périphérique parisien, les camions peuvent circuler à 80 km/h. Vrai ou Faux ?","FAUX"],["Ce signal m’indique un arrêt d’autobus. Vrai ou Faux ?","FAUX"],["Quel type de suspension équipe généralement les véhicules lourds permettant de régler la hauteur du véhicule ?","PNEUMATIQUES"],["Le principal avantage du système de freinage antibloquant est-il de réduire les distances de freinage ?","NON"]],"12":[["Le constat amiable d’accident peut-il constituer une preuve de responsabilité ?","OUI"],["Un conducteur ramenant, à vide, un camion citerne de carburant, non dégazé, doit-il avoir obligatoirement suivi une formation particulière ?","OUI"],["Ce signal concerne-t-il les véhicules affectés aux seuls transports de produits polluants ?","NON"],["Sur un ticket imprimé à partir d’un chronotachygraphe numérique, peut- on trouver les temps de conduite et les temps passés aux autres tâches ?","OUI"],["La licence communautaire permet-elle d’effectuer des transports dans toute l’Union européenne ?","OUI"],["Quelle charge maximale autorisée peut supporter un essieu isolé ?","13 T"],["Vous conduisez un camion neuf de 19 t de PTAC. A quelle vitesse êtes-vous limité sur route prioritaire ?","80 KM/H"],["Le recreusage des pneumatiques est-il une opération qui peut s’effectuer uniquement par un spécialiste ?","OUI"],["Vous avez fait une coupure de 4 h (repos), quelle sera, au minimum, la durée de la période de repos suivante pour être en règle vis-à-vis du repos journalier ?","9 H"],["Vous chargez du sable. Vous voulez connaître la charge maximale autorisée par essieu, vous pouvez la trouver sur la plaque de tare et de surface. Vrai ou Faux ?","FAUX"]],"13":[["Dans le transport routier, c’est pendant le travail, hors conduite, que l’on dénombre le plus fort taux d’accident chez les conducteurs ?","OUI"],["En cas d’excès de vitesse de 42 km/h, je pourrai repartir si je reconnais l’infraction ?","NON"],["Pendant une pause, êtes-vous autorisé à décharger le véhicule ?","NON"],["Vous avez fait une coupure de 2 h, quelle sera, au minimum, la durée (non réduite) de la période de repos que vous devrez prendre à la fin de votre journée de travail pour être en règle vis-à-vis du repos journalier ?","11 H"],["Lors d’un contrôle sur route, dois-je présenter un justificatif de l’employeur pour le ou les jour(s) non travaillé(s)","OUI"],["Vous conduisez un camion comportant une caisse réfrigérée. Quelle peut être sa largeur maximale ?","2 M 60"],["Je conduis un camion de 26 t de PTAC et de 10 t de PV. Pour emprunter une route où une barrière de dégel à 12 t avec mention demi-charge autorisée, est en place, quel doit être le poids maximum de mon chargement ?","8 T"],["Par temps sec, ce signal me concerne-t-il ?","OUI"],["Lorsque le conducteur serre le frein de parc, le cylindre de frein à ressort se remplit d’air. Vrai ou Faux ?","FAUX"],["Quelle est la profondeur minimale (en millimètre – mm) des rainures principales d’un pneumatique de poids lourd ?","1 MM"]],"14":[["En cas d’accident, les données du chronotachygraphe numérique peuvent-elles servir de preuve devant un tribunal ?","Oui"],["Si je perds tous les points de mon permis de conduire à la suite d’infractions commises au volant de ma voiture personnelle, pourrai-je continuer à conduire mon camion ?","NON"],["Ce signal interdit-il de dépasser les seuls véhicules dont le PTAC dépasse 3,5 tonnes ?","NON"],["Vous conduisez sans vous arrêter depuis 8 h ce matin. Il est 12 h 40. Etes-vous en infraction ?","OUI"],["Lors d’un contrôle des temps de conduite et de repos sur la route, en plus de la journée en cours, sur quelle période devez-vous pouvoir présenter les données ?","28 JOURS"],["Vous conduisez un véhicule isolé à 2 essieux. Est-il possible d’être en surcharge sur l’essieu arrière si le poids réel ne dépasse pas le PTAC ?","OUI"],["Vous conduisez un camion neuf de 19 t de PTAC. A quelle vitesse êtes-vous limité sur route à sens unique prioritaire ?","80 KM/H"],["Le circuit de freinage européen rend le freinage de l’essieu avant indépendant du freinage de l’essieu arrière. Vrai ou Faux ?","VRAI"],["Vous vous arrêtez pour faire le plein de carburant. Sur quel symbole devez-vous positionner le sélecteur d’activité du chronotachygraphe ?","__ILLU__"],["Au-delà de quel PTAC un extincteur à poudre de 6 kg minimum, placé à l’extérieur, doit-il équiper un camion neuf ?","7,5 T"]],"15":[["Sur autoroute, en cas d’accident, pour appeler les secours, vaut-il mieux utiliser une borne d’appel ou son téléphone portable ?","BORNE D'APPEL"],["Sur une route à double sens limitée à 70 km/h, lors d’un contrôle routier, votre carte conducteur indique que vous rouliez à 80 km/h. Pouvez-vous être sanctionné ?","OUI"],["Vous rentrez chez vous le soir avec le camion de l’entreprise. Le matin, le temps de conduite pour vous rendre au dépôt est-il compté comme du temps de conduite ?","OUI"],["Après 2 heures de conduite, quelle est la durée minimale d’un premier arrêt pouvant être pris en compte comme pause ?","15 MIN"],["Dans le cadre d’un transport public, peut-il y avoir une lettre de voiture (avec état récapitulatif) dans le véhicule pour plusieurs voyages ?","OUI"],["Quelle est la majoration maximale autorisée du PTAC pour un véhicule équipé d’un dispositif ralentisseur pesant 400 kg ?","400 KG"],["Vous conduisez un tracteur solo de 19 t de PTAC et de 38 t de PTRA. A quelle vitesse êtes-vous limité sur route non prioritaire ?","60 km/h"],["En agglomération, ce signal est-il implanté 50 mètres avant le carrefour à sens giratoire ?","OUI"],["Le dispositif antiblocage de roues (ABS) peut-il fonctionner en même temps que le ou les dispositifs ralentisseurs ?","OUI"],["Où doit se trouver l’extincteur obligatoire sur un véhicule isolé neuf de transport de marchandises de plus de 7,5 t : à l’intérieur ou à l’extérieur ?","EXTERIEUR"]],"16":[["Que signifie une plaque de couleur orange, comportant 2 rectangles sans inscription, placée à l’arrière d’un camion ?","Transport de Matières Dangereuses"],["Lors d’un contrôle sur la route, est-il obligatoire de pouvoir présenter votre carte de qualification conducteur (CQC) ?","OUI"],["Hors agglomération, ce signal est-il implanté 100 mètres avant le carrefour à sens giratoire ?","NON"],["Vous avez interrompu votre conduite pendant 45 mn. Ce temps peut-il être pris en compte pour le calcul du temps de repos journalier ?","NON"],["Dans le cadre d’un transport public, peut-il y avoir une seule lettre de voiture (avec état récapitulatif) dans le véhicule pour un transport comportant plusieurs destinataires dans la même journée ?","OUI"],["Vous transportez du béton liquide. Votre camion (isolé) comporte 4 essieux. Lors de la pesée avant de partir, le ticket annonce 30,5 t. Avez-vous le droit de prendre la route ?","OUI"],["Vous conduisez un tracteur solo de 19 t de PTAC et de 38 t de PTRA. A quelle vitesse êtes-vous limité sur route prioritaire ?","80 KM/H"],["En principe, le ralentisseur hydraulique est situé sur … ?","BOITE A VITESSE"],["En règle générale, quelle est la durée minimale normale (non réduite) obligatoire de repos journalier lorsque celui-ci n’est pas fractionné ?","11 H"],["Quel type d’extincteur faut-il éviter d’utiliser pour éteindre les flammes d’un feu d’hydrocarbure ?","EAU"]],"17":[["Dans le transport, les accidents avec blessures du chauffeur sont plus nombreux en circulation que hors circulation. Vrai ou Faux ?","FAUX"],["Quelle est la catégorie du permis exigée pour conduire un véhicule de transport en commun comportant 45 places circulant à vide ?","D"],["Pendant une pause, êtes-vous autorisé à ranger le chargement du véhicule ?","NON"],["Ce signal interdit-il l’accès aux véhicules Mesurant plus de 3,50 m de hauteur, chargement compris ?","OUI"],["Si le véhicule que je conduis est soumis à la taxe à l’essieu, lors d’un contrôle routier, faut-il présenter l’original ou la photocopie de l’attestation de paiement ?","ORIGINAL"],["En règle générale, de quelle longueur maximale un chargement muni d’une signalisation règlementaire peut-il dépasser l’arrière du véhicule ?","3 M"],["Vous conduisez un tracteur solo de 19 t de PTAC et 38 t de PTRA. A quelle vitesse êtes-vous limité sur route à sens unique prioritaire ?","80 km/h"],["Parmi les types de graissage moteur, il existe le graissage par pression. Vrai ou Faux ?","Vrai"],["La rémunération mensuelle d’un conducteur salarié peut être calculée en fonction de la charge transportée pendant le mois. Vrai ou Faux ?","FAUX"],["En cas de panne du chronotachygraphe, le délai maximal de remise en état, à compter de la panne, est fixé à … ?","7 JOURS"]],"18":[["Pour diminuer les risques d’accident, lors de la montée ou de la descente d’un camion, de combien de points d’appui le conducteur doit-il se servir ?","3"],["Le poids indiqué dans ce signal concerne-t-il le poids maximal autorisé que peut supporter l’essieu ?","NON"],["Si, dans la même journée, vous conduisez un véhicule avec un chronotachygraphe numérique après avoir conduit un véhicule avec un chronotachygraphe à disque, devez-vous conserver le disque avec vous ?","OUI"],["Une huile multigrade classée SAE 20 W 40 peut être utilisée uniquement en hiver ?","NON"],["Suite au contrôle technique périodique, lorsque le véhicule est refusé sans interdiction de circuler, dans quel délai maximum la contre-visite doit-elle être effectuée pour éviter une visite technique complète ?","1 MOIS"],["Vous conduisez un camion de 2,50 m de large ne comportant pas de caisse réfrigérée. Votre chargement peut-il atteindre 2,60 m de large ?","NON"],["Un véhicule isolé de 26 t de PTAC doit comporter à l’arrière un ou des disque(s) de limitation de vitesse. Quelle(s) est ou sont la ou les vitesse(s) indiquée(s) à l’arrière de ce camion ?","80 90"],["Au-delà de quel taux de surcharge (en pourcentage - %) le camion pourra-t-il être immobilisé, jusqu’au déchargement de l’excédent ?","5%"],["La rémunération mensuelle d’un conducteur salarié peut être calculée en fonction de la distance parcourue pendant le mois. Vrai ou Faux ?","FAUX"],["En règle générale, existe-t-il une commande indépendante de frein de secours à l’intérieur des véhicules lourds neufs ?","NON"]],"19":[["Le nombre 33 dans le rectangle du haut de la plaque orange placée à l’arrière d’un camion signifie : « produit très inflammable ». Vrai ou Faux ?","VRAI"],["En cas de récidive de grand excès de vitesse, une suspension du permis de conduire peut être assortie d’un permis limité à la conduite professionnelle (permis blanc) si l’infraction a été commise avec la voiture personnelle du chauffeur. Vrai ou Faux ?","FAUX"],["Si vous avez à imprimer un ticket à partir d’un chronotachygraphe numérique, devez-vous inscrire votre nom sur le ticket, si votre carte « conducteur » est retirée de l’appareil au moment de l’impression ?","NON"],["Vous conduisez sans vous arrêter depuis 8 h 40 ce matin. Il est 12 h 40. Etes-vous en infraction ?","NON"],["Suite au contrôle technique périodique, quelle lettre figure sur le certificat d’immatriculation lorsque le véhicule est refusé sans interdiction de circuler ?","S"],["Le chargement d’un véhicule peut-il dépasser 4 m de haut ?","OUI"],["Au-delà de quel tonnage les camions sont-ils concernés par les interdictions de circuler en fin de semaine ?","7,5 T"],["Mon véhicule a un poids à vide de 5 tonnes et un PTAC de 12 tonnes. Ce signal me concerne-t-il ?","Oui"],["Le contrôle et le remplissage du circuit de refroidissement s’effectuent plutôt moteur chaud ou moteur froid ?","FROID"],["En règle générale, à quelle vitesse doit être réglé le limiteur de vitesse d’un camion neuf ?","90 KM/H"]],"20":[["En moyenne, il y a plus d’accidents graves impliquant un poids lourd les samedis et veilles de jours fériés que les jours de la semaine. Vrai ou Faux ?","FAUX"],["Après l’obtention (hors diplômes professionnels) de votre premier permis de conduire du groupe lourd, devez-vous obligatoirement suivre une Formation Initiale Minimale Obligatoire (FIMO) pour le transport de biens dans des buts privés ?","NON"],["Après 4 h 30 de conduite continue, quelle est la durée minimale de la pause que vous devez respecter ?","45 MIN"],["Vous venez d’obtenir votre permis C, pouvez-vous conduire un véhicule équipé d’un chronotachygraphe numérique avant d’avoir reçu votre carte conducteur ?","NON"],["Vous effectuez un transport sous convention T.I.R. Les portes du véhicule doivent-elles être scellées ?","OUI"],["Vous transportez du béton liquide. Votre camion (isolé) comporte 4 essieux. Lors de la pesée avant de partir, le ticket annonce 32,8 t. Avez-vous le droit de prendre la route ?","NON"],["Vous conduisez un camion de plus de 7,5 t de PTAC. En règle générale, quand débute l’interdiction de circulation en fin de semaine ?","SAMEDI 22 H"],["Sur cette chaussée la hauteur des arbres est susceptible d’être inférieure à 4,30 m. Vrai ou Faux ?","VRAI"],["En règle générale, les véhicules lourds utilisent deux batteries de 12 volts montées en … ?","SERIE"],["Est-il autorisé de monter des pneus de types différents sur un même essieu, roues jumelées ou non (en dehors de la roue de secours), sur un véhicule récent ?","NON"]]},"CE":{"1":[["Le modèle français de constat amiable peut-il être utilisé dans les autres pays de l'Union européenne ?","OUI"],["En transport public, le destinataire doit-il vérifier l’état apparent de la marchandise ou des colis au moment de la livraison en présence du conducteur ?","OUI"],["En règle générale, vous est-il possible de modifier les activités enregistrées par le chronotachygraphe sur votre carte ?","NON"],["Le châssis d'un véhicule lourd est principalement constitué de longerons et de … ?","TRAVERSES"],["Cette limitation de vitesse peut-elle concerner les véhicules autres que les trains routiers, trains doubles et véhicules articulés ?","OUI"],["Est-il possible d'atteler une remorque de 19 t de PTAC, chargée au maximum, derrière un camion de 19 t de PTAC, chargé au maximum, alors que le PTRA indiqué sur la plaque de poids et surface du camion est de 40 t ?","OUI"],["Vous conduisez un ensemble routier neuf de 40 t de PTRA. A quelle vitesse êtes-vous limité sur autoroute ?","90 KM/H"],["En transport public, à bord de votre véhicule, vous devez posséder l’original ou une copie conforme de la licence communautaire de transport ?","COPIE CONFORME"],["En règle générale, quelle est la durée minimale normale (non réduite) de repos hebdomadaire pour un conducteur de camions ?","45 H"],["Une semi-remorque dételée doit-elle être munie d’un extincteur en état de fonctionner ?","NON"]],"2":[["En cas d’accident, les données du chronotachygraphe numérique peuvent-elles servir de preuve devant un tribunal ?","OUI"],["Au-delà de quel taux de surcharge (en pourcentage - %) le camion pourra-t-il être immobilisé, jusqu’au déchargement de l’excédent ?","5%"],["Si, dans la même journée, vous conduisez un véhicule avec un chronotachygraphe numérique après avoir conduit un véhicule avec un chronotachygraphe à disque, devez-vous conserver le disque avec vous ?","OUI"],["Certains éléments de la chaîne cinématique nécessitent d'être vidangés ou … ?","GRAISSES"],["Ce signal concerne-t-il uniquement les véhicules affectés au transport de marchandises excédant 3 500 kg de PTAC ?","NON"],["Je dois conduire un train routier de 32 t de PTRA dont la somme des PTAC est de 38 t. Quel doit être le poids maximum du train routier lors d'une pesée sur bascule ?","32 T"],["Vous conduisez un tracteur solo de 19 t de PTAC et 38 t de PTRA. A quelle vitesse êtes-vous limité sur autoroute ?","90 KM/H"],["La lettre de voiture doit détailler la nature des marchandises transportées. Vrai ou faux ?","VRAI"],["Quand le repos journalier est fractionné, quelle doit être la durée minimale totale de ce repos ?","12 H"],["Vous chargez du gravier. Vous voulez connaître la charge maximale autorisée par essieu, vous pouvez la trouver sur la plaque du constructeur. Vrai ou faux ?","VRAI"]],"3":[["Une plaque orange sans aucune inscription, placée à l’arrière d’un camion signifie qu’il s’agit d’un transport de matières dangereuses circulant à vide. Vrai ou Faux ?","FAUX"],["Quelle est la catégorie du permis exigée pour conduire un véhicule de transport en commun articulé comportant 60 places circulant à vide ?","D"],["Quelle est, en heures, la durée maximale autorisée de conduite par période de deux semaines consécutives ?","90 H"],["Qu'aspire le moteur diesel lors du premier temps appelé « admission » ?","AIR"],["Lors de la mise en circulation d’un véhicule de transport de marchandises de plus de 3,5 t, vendu carrossé, quel est le délai maximal autorisé pour le présenter à la première visite technique ?","1 AN"],["Quelle est la charge utile d'un véhicule dont le PTAC est de 26 t et le poids à vide de 7 t ?","19 T"],["Je conduis un véhicule articulé de 38 t de PTRA pesant 14 t à vide. Pour emprunter une route où une barrière de dégel à 12 t avec mention demi-charge autorisée est en place, quel doit être le poids maximum de mon chargement ?","12 T"],["La descente dangereuse annoncée possède-t-elle un dénivelé de 100 mètres pour chaque kilomètre parcouru ?","OUI"],["Vous avez interrompu votre conduite pendant 1 h 15 mn. Ce temps peut-il être pris en compte pour le calcul du temps de repos journalier ?","NON"],["Sur la plaque du constructeur d’un véhicule porteur-remorqueur, on trouve inscrite la longueur maximale de l’ensemble que l’on peut constituer avec ce véhicule. Vrai ou Faux ?","FAUX"]],"4":[["Un X ( ex : X362) inscrit à côté du nombre dans le rectangle du haut de la plaque orange placée à l’arrière d’un camion signifie : “produit ayant une réaction dangereuse avec l’eau”. Vrai ou faux ?","VRAI"],["A partir de quel âge la périodicité du contrôle médical obligatoire pour le renouvellement du permis de conduire catégories C ou CE est-elle de 2 ans ?","60 ANS"],["Un premier arrêt de 15 mn sur un parking peut-il être considéré comme une pause ?","OUI"],["La somme des PTAC d'un train routier est de 45 t et son PTRA est de 40 t. Quel poids réel ne faut-il pas dépasser ?","40 T"],["Ce signal concerne-t-il les véhicules affectés au transport de produits dangereux ou au transport de produits explosifs ?","Produits Explosifs"],["Le turbocompresseur a pour fonction de diminuer l'air admis dans les cylindres ?","NON"],["Vous conduisez un tracteur solo de 19 t de PTAC et 38 t de PTRA. A quelle vitesse êtes-vous limité sur route à sens unique prioritaire ?","80 KM/H"],["Le transport de pièces de grande longueur qui dépassent d’1 mètre à l’avant du camion entre dans la catégorie des transports exceptionnels. Vrai ou Faux ?","VRAI"],["Un chauffeur a conduit 20 heures la semaine précédente. Selon la réglementation sociale européenne, combien d'heures maximum peut-il conduire la semaine en cours ?","56 H"],["L’extincteur prévu pour les semi-remorques peut être placé sur le tracteur. Vrai ou Faux ?","VRAI"]],"5":[["En cas d'accident dans lequel votre véhicule est en cause, les forces de l'ordre peuvent-elles imprimer le ticket qui correspond à la journée en cours ?","OUI"],["Après l’obtention du permis CE, un conducteur possédant le permis C et travaillant déjà dans une entreprise de transport doit-il suivre une formation complémentaire avant de conduire un véhicule articulé ?","NON"],["En double équipage, le temps passé sur la couchette d'un véhicule en circulation, est-il considéré comme repos journalier ?","NON"],["Quel sera le Poids Maximal Autorisé (PMA) pour le véhicule articulé suivant : - Tracteur PTRA : 38 t et Poids à Vide : 10 t - Semi-remorque PTAC : 22 t et Poids à Vide : 7 t","32 T"],["Lors d’un contrôle sur route, dois-je présenter un justificatif de l’employeur pour le ou les jour(s) non travaillé(s) ?","OUI"],["Le circuit d'alimentation d'un moteur diesel se compose, entre autres éléments, de deux pompes : l'une est dite pompe d'injection haute pression, l'autre est dite pompe … ?","POMPE D'ALIMENTATION"],["En cas de remorquage occasionnel d'un véhicule isolé de transport de marchandises, quelle est la longueur maximale autorisée de l'ensemble constitué ?","30 M"],["Cette signalisation de présignalisation peut annoncer une barrière de dégel : vrai ou faux ?","VRAI"],["Le conducteur d’un camion de plus de 7,5 t effectuant une collecte de fruits est-il soumis à la réglementation sociale européenne ?","OUI"],["Le principal avantage du système de freinage antibloquant est-il de réduire les distances de freinage ?","NON"]],"6":[["Les accidents mortels entre un poids lourd et une voiture sont majoritairement des accidents avec des véhicules circulant dans le même sens. Vrai ou Faux ?","FAUX"],["Après un contrôle du poids, serez-vous passible d’une amende si la surcharge correspond à 4 % (4 pour cent) du poids maximal autorisé ?","OUI"],["Après 2 heures de conduite, quelle est la durée minimale d'un premier arrêt pouvant être pris en compte comme pause ?","15 MIN"],["Les filtres à carburant ou filtres principaux sont situés entre la pompe d'alimentation et la pompe d'injection haute pression. Vrai ou faux ?","VRAI"],["Ce signal concerne-t-il uniquement les véhicules isolés ?","NON"],["Quel sera le Poids Maximal Autorisé (PMA) pour l’ensemble suivant : - Porteur remorqueur PTRA : 44 t et PTAC : 26 t - Remorque PTAC : 26 t et Poids à Vide : 7 t","44 T"],["Si les disques à l’arrière d’un camion (isolé), de 38 t de PTRA, sont “80 - 90”, quels sont les disques placés à l’arrière de la remorque lorsque le train routier est formé ?","60 80 90"],["Un véhicule qui circule sous le régime “TIR” doit comporter un scellement effectué par la douane du pays d’origine. Vrai ou Faux ?","VRAI"],["Un chauffeur a conduit 40 heures la semaine précédente. Selon la réglementation sociale européenne, combien d'heures maximum peut-il conduire la semaine en cours ?","50 H"],["Ai-je le droit d’atteler une semi-remorque dont le type des pneumatiques est différent de celui du véhicule tracteur ?","OUI"]],"7":[["Le constat amiable d'accident peut-il constituer une preuve de responsabilité ?","OUI"],["Circuler avec un seul pneu lisse ou détérioré n’entraîne pas de contravention si le véhicule possède une roue de secours en bon état. Vrai ou Faux ?","FAUX"],["La rémunération mensuelle d’un conducteur salarié peut être calculée en fonction de la charge transportée pendant le mois. Vrai ou Faux ?","FAUX"],["Quel sera le Poids Maximal Autorisé (PMA) pour l’ensemble suivant : - Porteur remorqueur PTRA : 44 t et PTAC : 26 t - Remorque PTAC : 14 t et Poids à Vide : 5 t","40 T"],["Comment appelle-t-on les transports exécutés à titre onéreux pour le compte d'un client ?","PUBLIC"],["L'embrayage est un organe mécanique nécessaire au passage des vitesses sur les seules boîtes mécaniques ?","NON"],["Hors agglomération, sur une route à double sens, vous suivez un camion à 70 km/h. Quel intervalle de sécurité minimum devez-vous respecter ?","50 M"],["Je circule avec un véhicule mesurant 2,30 m de large. A hauteur de ce signal, puis-je continuer sur cette route ?","OUI"],["En règle générale, quelle est la durée maximale de conduite journalière autorisée en respectant les temps de repos ?","9 H"],["Le frein de rupture agit-il uniquement sur les roues du véhicule remorqué ?","OUI"]],"8":[["Le modèle allemand, italien ou espagnol d'un constat européen d'accident, comporte-t-il les mêmes rubriques que le modèle français ?","OUI"],["Débrancher ou modifier les réglages du limiteur de vitesse peut entraîner une suspension du permis de conduire, même s’il n’y a pas eu d’excès de vitesse constaté. Vrai ou Faux ?","VRAI"],["Le conducteur peut-il bâcher ou débâcher son véhicule pendant une pause ?","NON"],["Quel est le PTRA maximal d'un véhicule articulé comportant 4 essieux ?","38 T"],["Ce signal m'annonce-t-il une voie de détresse qui sera située sur ma gauche ?","NON"],["La marche arrière sert à inverser le sens de rotation de l'arbre de transmission ?","OUI"],["Sur une autoroute à 4 voies, un véhicule articulé de 15 m de long peut-il effectuer un dépassement en empruntant la 3ème voie ?","NON"],["Faut-il un seul certificat d'immatriculation pour un ensemble de véhicules constitué d’un camion de 26 t auquel on a attelé un compresseur sur roues de 800 kg ?","NON"],["En règle générale, quelle est la durée minimale normale (non réduite) obligatoire de repos journalier lorsque celui-ci n'est pas fractionné ?","11 H"],["Si les disques à l’arrière du tracteur d’un véhicule articulé sont “60 - 80 - 90”, quels sont les disques placés à l’arrière de la semi-remorque ?","60 80 90"]],"9":[["Dans une longue descente, en cas de rupture de freins, si j’utilise une voie de détresse, le véhicule que je conduis sera-t-il gravement endommagé ?","NON"],["Je possède les catégories B - C et CE. Conduire ma voiture personnelle après avoir pris de la drogue peut entraîner la perte de la catégorie B de mon permis de conduire uniquement. Vrai ou Faux ?","FAUX"],["Quelle est la durée maximale autorisée de conduite continue pour un conducteur de camion ?","4 H 30"],["Quelle est la majoration maximale autorisée du PTRA d'un véhicule articulé équipé de 2 dispositifs ralentisseurs : un de 600 kg sur le tracteur et un de 400 kg sur la remorque ?","500 KG"],["Lors d’un contrôle des temps de conduite et de repos sur la route, en plus de la journée en cours, sur quelle période devez-vous pouvoir présenter les données ?","28 JOURS"],["Un pont court permet d'obtenir un couple plus important et une vitesse du véhicule plus faible. Vrai ou faux ?","VRAI"],["Sur une autoroute à 3 voies, un véhicule articulé de 15 m de long peut-il effectuer un dépassement en empruntant la 2ème voie ?","OUI"],["Je circule, à vide, avec un véhicule de 5 tonnes de poids à vide et de 15 tonnes de PTAC. A hauteur de ce signal, puis-je passer ?","NON"],["Pouvez-vous prendre votre temps de repos en couchette lorsque le véhicule est à l'arrêt ?","OUI"],["Le système de freinage électronique (EBS) contrôle la répartition du freinage entre le véhicule tracteur et la remorque qui en sont équipés ?","OUI"]],"10":[["Pour diminuer les risques d’accident, lors de la montée ou de la descente d’un camion, de combien de points d’appui le conducteur doit-il se servir ?","3"],["Lors d’un contrôle sur la route, est-il obligatoire de pouvoir présenter votre carte de qualification conducteur (CQC) ?","OUI"],["Après 4 h 30 de conduite continue, quelle est la durée minimale de la pause que vous devez respecter ?","45 MIN"],["La longueur d’un véhicule articulé se calcule en additionnant la longueur du tracteur routier et la longueur de la semi-remorque. Vrai ou Faux ?","FAUX"],["Ce signal peut-il concerner les véhicules transportant une faible quantité de produits polluants ?","OUI"],["Le mécanisme de l'assistance de direction comprend une « bielle pendante ». Vrai ou faux ?","VRAI"],["Vous conduisez un ensemble routier neuf de 40 t de PTRA. A quelle vitesse êtes-vous limité sur route à sens unique prioritaire ?","80 KM/H"],["Tout véhicule effectuant un transport international doit porter à l’arrière une plaque avec la mention “TIR”. Vrai ou Faux ?","FAUX"],["L'amplitude de la journée de travail d'un conducteur routier comprend le temps de service et les pauses. Vrai ou faux ?","VRAI"],["En général, un véhicule articulé neuf doit être équipé d'un extincteur à poudre de 6 kg placé à l'extérieur. Vrai ou Faux ?","VRAI"]],"11":[["Les accidents corporels entre un poids lourd et une voiture se produisent en majorité dans les intersections. Vrai ou Faux ?","FAUX"],["Quelle est la périodicité des Formations Continues Obligatoires des conducteurs routiers ?","5 ANS"],["Après 3 h de conduite continue, s’arrêter 10 mn sur un parking est-il considéré comme une pause ?","NON"],["Quand j’attelle une semi-remorque porte-voitures à mon tracteur, quelle longueur ne doit pas dépasser le véhicule articulé ainsi constitué ?","16 M 50"],["Combien de certificat(s) d'immatriculation est/sont attribué(s) à un véhicule articulé ?","2"],["Quel type de suspension équipe généralement les véhicules lourds permettant de régler la hauteur du véhicule ?","PNEUMATIQUE"],["Le véhicule porteur-remorqueur d’un train routier a un PTRA de 38 t. Quelles sont les vitesses indiquées à l’arrière de la remorque?","60 80 90"],["Ce signal m'indique un arrêt d'autobus. Vrai ou faux ?","FAUX"],["En double équipage, en France, vous êtes assis à côté du conducteur. Votre temps de conduite continue est-il interrompu ?","OUI"],["Après une utilisation intense, quel type de ralentisseur peut provoquer un incendie dès l’arrêt ?","RALENTISSEUR ELECTRIQUE"]],"12":[["Quand je circule en Espagne, quel numéro de téléphone est-il conseillé d’utiliser pour appeler les secours à partir d’un portable ?","112"],["Si je perds tous les points de mon permis de conduire à la suite d’infractions commises au volant de ma voiture personnelle, pourrai-je continuer à conduire mon camion ?","NON"],["Vous avez interrompu votre conduite pendant 45 mn. Ce temps peut-il être pris en compte pour le calcul du temps de repos journalier ?","NON"],["Mon camion de 20 t de PTAC est chargé au maximum. Son PTRA est de 40 t, si je dois atteler une remorque de 26 t de PTAC, quel doit être le poids réel maximal de la remorque ?","20 T"],["Dans le cadre du transport public, peut-il y avoir une seule lettre de voiture (avec état récapitulatif) dans le véhicule pour un transport comportant plusieurs destinataires dans la même journée ?","OUI"],["Le recreusage des pneumatiques est-il une opération qui peut s'effectuer uniquement par un spécialiste ?","OUI"],["Vous conduisez un véhicule de 38 t de PTRA. En règle générale, quand débute l'interdiction de circulation en fin de semaine ?","SAMEDI 22 H"],["Ce signal concerne-t-il les véhicules affectés aux seuls transports de produits polluants ?","NON"],["Votre véhicule est équipé d’un chronotachygraphe numérique. Vous avez perdu votre carte “conducteur”, combien de jours, au maximum, pouvez vous conduire sans carte ?","15 JOURS"],["Un dolly (ou diabolo) pesant 600 kg doit-il être immatriculé ?","OUI"]],"13":[["En moyenne, il y a plus d’accidents graves impliquant un poids lourd les samedis et veilles de jours fériés que les jours de semaine. Vrai ou Faux ?","FAUX"],["Sur une route à double sens limitée à 70 km/h, lors d’un contrôle routier, votre carte conducteur indique que vous rouliez à 80 km/h. Pouvez-vous être sanctionné ?","OUI"],["La réglementation sociale européenne s'applique-t-elle à un conducteur non salarié propriétaire de son véhicule ?","OUI"],["Lorsque le conducteur serre le frein de parc, le cylindre de frein à ressort se remplit d'air. Vrai ou faux ?","FAUX"],["Suite au contrôle technique périodique, lorsque le véhicule est refusé sans interdiction de circuler, dans quel délai maximum la contre-visite doit-elle être effectuée pour éviter une visite technique complète ?","1 MOIS"],["Mon camion a un PTRA de 40 t et un PV de 10 t. Si le camion est vide, ai-je le droit d’atteler une remorque dont le poids réel est de 15 t ?","NON"],["Vous conduisez un véhicule articulé neuf de 38 t de PTRA. A quelle vitesse êtes-vous limité sur route non prioritaire ?","60 KM/H"],["Par temps sec, ce signal me concerne-t-il ?","OUI"],["Vous attendez votre tour pour décharger sans connaître le temps d'attente. Sur quel symbole devez-vous positionner le sélecteur d'activité du chronotachygraphe ?","__ILLU__"],["Les disques de limitation de vitesse apposés à l'arrière d'une semi-remorque sont-ils identiques à ceux du tracteur routier ?","OUI"]],"14":[["Un X ( ex : X83) inscrit à coté du nombre dans le rectangle du haut de la plaque orange placée à l’arrière d’un camion signifie : “produit très inflammable”. Vrai ou Faux ?","FAUX"],["En cas de récidive de grand excès de vitesse, une suspension du permis de conduire peut être assortie d’un permis limité à la conduite professionnelle (permis blanc) si l’infraction a été commise avec la voiture personnelle du chauffeur. Vrai ou Faux ?","FAUX"],["Vous conduisez sans vous arrêter depuis 8 h ce matin. Il est 12 h 40. Etes-vous en infraction ?","OUI"],["Le circuit de freinage européen rend le freinage de l'essieu avant indépendant du freinage de l'essieu arrière. Vrai ou faux ?","VRAI"],["La licence de transport intérieur permet d’effectuer un transport avec un véhicule de 38 t à condition de rester en France. Vrai ou faux ?","FAUX"],["Mon camion a un PTRA de 40 t et un PV de 10 t. Si le camion est vide, ai-je le droit d’atteler une remorque dont le poids réel est de 13 t ?","OUI"],["Vous conduisez un véhicule articulé neuf de 38 t de PTRA. A quelle vitesse êtes-vous limité sur route prioritaire à chaussées séparées ?","80 KM/H"],["Ce signal interdit-il de dépasser les seuls véhicules dont le PTAC dépasse 3,5 tonnes ?","NON"],["Un chauffeur a conduit 50 heures la semaine précédente. Selon la réglementation sociale européenne, combien d'heures maximum peut-il conduire la semaine en cours ?","40 H"],["Le système de contrôle électronique de stabilité (ESP) agit principalement en virage ?","OUI"]],"15":[["Dans le transport routier, c’est pendant le travail, hors conduite, que l’on dénombre le plus fort taux d’accidents chez les conducteurs ?","OUI"],["Vous n’avez pas mis de carte dans le chronotachygraphe numérique, lors d’un contrôle sur route, sera-t-il possible de contrôler vos temps de conduite ?","OUI"],["En double équipage, lorsque le véhicule est en circulation depuis plus de 45 minutes, le conducteur qui n'est pas au volant est-il considéré au repos ?","NON"],["Le dispositif antiblocage de roues (ABS) peut-il fonctionner en même temps que le ou les dispositifs ralentisseurs ?","OUI"],["Suite au contrôle technique périodique, quelle lettre figure sur le certificat d'immatriculation lorsque le véhicule est refusé avec interdiction de circuler ?","R"],["Vous chargez du sable dans une semi-remorque, quelle peut-être la charge maximale autorisée sur l’essieu le plus chargé du groupe d’essieux arrière ?","10,5 T"],["Je conduis un camion de 26 t de PTAC et de 10 t de PV. Pour emprunter une route où une barrière de dégel à 12 t avec mention demi-charge autorisée, est en place, quel doit être le poids maximum de mon chargement ?","8 T"],["En agglomération, ce signal est-il implanté 50 mètres avant le carrefour à sens giratoire ?","OUI"],["Vous avez fait une coupure de 4 h (repos), quelle sera, au minimum, la durée de la période de repos suivante pour être en règle vis-à-vis du repos journalier ?","09 H"],["En général, de combien d’extincteur(s) doit être équipé un véhicule articulé neuf ?","2"]],"16":[["En cas d'accident dans lequel votre véhicule est en cause, les forces de l'ordre peuvent-elles saisir votre carte “conducteur” ?","OUI"],["Votre permis porte la mention “01 : dispositif de correction et/ou de protection de la vision”. Avez-vous le droit de conduire sans porter de lunettes ou de lentilles ?","NON"],["Un temps de conduite de 4 h 30 peut être fractionné, au plus, par combien de pause(s) ?","02"],["Vous conduisez un train-routier. Quelle peut être sa longueur maximale ?","18 M 75"],["Si le véhicule que je conduis est soumis à la taxe à l’essieu, lors d’un contrôle routier, faut-il présenter l’original ou la photocopie de l’attestation de paiement ?","ORIGINAL"],["En principe, le ralentisseur hydraulique est situé sur … ?","LA TRANSMISSION"],["Vous avez déchargé des produits périssables le samedi à 22 h 30. A combien de kilomètres au maximum doit se trouver votre entreprise pour pouvoir rentrer à vide ?","150 KM"],["Hors agglomération, ce signal est-il implanté 100 mètres avant le carrefour à sens giratoire ?","NON"],["Vous conduisez un véhicule spécialisé de dépannage. Etes-vous soumis à la réglementation sociale européenne concernant les temps de conduite et de repos si vous ramenez une voiture de Lille à Marseille ?","OUI"],["Les disques de limitation de vitesse apposés à l'arrière d'une remorque sont-ils identiques à ceux placés à l’arrière du camion ?","NON"]],"17":[["Les accidents corporels entre un poids lourd et une voiture sont majoritairement des accidents avec des véhicules circulant dans le même sens. Vrai ou Faux ?","VRAI"],["Le non-respect des limitations de tonnage pour le passage sur les ponts peut-il entraîner une suspension du permis de conduire ?","OUI"],["La rémunération mensuelle d’un conducteur salarié peut être calculée en fonction de la distance parcourue pendant le mois. Vrai ou Faux ?","FAUX"],["Parmi les types de graissage moteur, il existe le graissage par barbotage. Vrai ou faux ?","VRAI"],["Quelle est la périodicité des visites techniques auxquelles sont soumis les véhicules de transport de marchandises de plus de 3,5 t de PTAC ?","1 AN"],["Quel sera le poids maximal d’un ensemble composé de : - Porteur PTRA : 44 t et PTAC : 26 t - Remorque PTAC : 26 t et Poids à Vide : 7 t","44 T"],["En cas de remorquage occasionnel, quelle est la vitesse maximale autorisée ?","25 KM/H"],["Ce signal interdit-il l'accès aux véhicules mesurant plus de 3,50 m de hauteur, chargement compris ?","OUI"],["Vous rentrez chez vous le soir avec le camion de l’entreprise. Le matin, le temps de conduite pour vous rendre au dépôt est-il compté comme du temps de conduite ?","OUI"],["Comment appelle-t-on le dispositif qui assure le freinage pratiquement simultané de tous les véhicules d'un ensemble ?","FREIN PRINCIPAL"]],"18":[["Un chiffre doublé (ex : 33) dans le rectangle du haut de la plaque orange placée à l’arrière d’un camion signifie : “produit de nature à polluer les eaux”. Vrai ou faux ?","FAUX"],["Des interdictions de circulation peuvent être mises en place pour les poids lourds lors des pics de pollution atmosphérique. Vrai ou Faux ?","VRAI"],["Vous conduisez sans vous arrêter depuis 8 h 40 ce matin. Il est 12 h 40. Etes-vous en infraction ?","NON"],["Une huile multigrade classée SAE 20 W 40 peut-être utilisée uniquement en hiver ?","NON"],["Suite au contrôle technique périodique, quelle lettre figure sur le certificat d'immatriculation lorsque le véhicule est accepté ?","A"],["Est-il possible d'atteler une remorque de 26 t de PTAC, chargée au maximum, derrière un camion de 19 t de PTAC, chargé au maximum, alors que le PTRA indiqué sur la plaque de poids et surface du camion est de 40 t ?","NON"],["Vous conduisez un camion de plus de 7,5 t de PTAC. Quand finit l'interdiction de circulation en fin de semaine ?","DIMANCHE 22 H"],["Le poids indiqué dans ce signal concerne-t-il le poids maximal autorisé que peut supporter l'essieu ?","NON"],["Vous vous arrêtez pour faire le plein de carburant. Sur quel symbole devez-vous positionner le sélecteur d'activité du chronotachygraphe ?","__ILLU__"],["Existe-t-il des véhicules équipés de 2 ralentisseurs ?","OUI"]],"19":[["Les accidents graves de poids lourds sont en majorité des accidents sans autre usager impliqué. Vrai ou Faux ?","FAUX"],["Vous conduisez votre véhicule personnel avec une alcoolémie de 1 g/l de sang. En cas de de condamnation, votre permis poids lourds peut-il être annulé ?","OUI"],["En double équipage, en France, vous êtes assis à côté du conducteur depuis 1 h. Pouvez-vous reprendre le volant ?","OUI"],["Vous chargez du sable dans un véhicule isolé, quelle est la charge maximale autorisée sur l’essieu le plus chargé du groupe d’essieux moteur ?","11,5 T"],["Mon véhicule a un poids à vide de 5 tonnes et un PTAC de 12 tonnes. Ce signal me concerne-t-il ?","OUI"],["Le contrôle et le remplissage du circuit de refroidissement s'effectuent plutôt moteur chaud ou moteur froid ?","FROID"],["Votre camion, en charge, transporte des denrées périssables, avez-vous le droit de continuer votre trajet le samedi après 22 h ?","OUI"],["Pour effectuer un transport national, pouvez-vous laisser la plaque avec la mention “TIR” visible à l’arrière de votre véhicule ?","NON"],["Sauf cas d’urgence, quelle est la durée de conduite maximale journalière autorisée en tenant compte des dérogations possibles ?","10 H"],["En règle générale, à quelle vitesse doit être réglé le limiteur de vitesse d’un tracteur routier neuf ?","90 KM/H"]],"20":[["Ma remorque a un contour de sécurité arrière rétroréfléchissant de couleur rouge. En panne, je suis obligé de la laisser dételée sur la chaussée. Est-il obligatoire de placer le triangle de présignalisation ?","OUI"],["Dans une entreprise, le chargement est effectué par un manutentionnaire. Une fois terminé, vous appartient-il d’effectuer le contrôle de l’arrimage avant de démarrer ?","OUI"],["Au bout de combien de jours, au maximum, l'entreprise doit-elle “télécharger” les données de votre carte conducteur ?","28 JOURS"],["Quelle est la longueur maximale autorisée d'un ensemble porte-voitures ?","20 M 35"],["Comment s’appelle le document qui doit accompagner la marchandise lors de tout transport pour compte d’autrui ?","LETTRE DE VOITURE"],["En règle générale, les véhicules lourds utilisent deux batteries de 12 volts montées en … ?","SERIE"],["Un pont dont la hauteur libre est de 5 m (au plus bas) sera obligatoirement signalé par un panneau de hauteur limitée. Vrai ou faux ?","FAUX"],["Sur cette chaussée la hauteur des arbres est susceptible d'être inférieure à 4,30 m. Vrai ou faux ?","VRAI"],["Vous avez fait une coupure de 2 h, quelle sera, au minimum, la durée (non réduite) de la période de repos que vous devrez prendre à la fin de votre journée de travail pour être en règle vis-à-vis du repos journalier","11 H"],["Dans un camion neuf, le passager doit-il obligatoirement attacher sa ceinture de sécurité ?","OUI"]]}};
+
+const TITRES_FICHES = {
+ 1:"Interdictions et distances", 2:"Vitesses et limiteur", 3:"Incendie, alcool, documents",
+ 4:"Constat, stupéfiants, transport", 5:"Panne, contrôle technique, tonnage", 6:"Freinage, poids, preuves",
+ 7:"Accident, permis, chronotachygraphe", 8:"Signalisation, chargement, ABS", 9:"Vitesses et ensembles",
+ 10:"Dépannage, barrière de dégel", 11:"Vitesses, ralentisseur, repos", 12:"Extincteurs, lettre de voiture",
+ 13:"Sécurité, RSE, pesée", 14:"Chronotachygraphe, excès de vitesse", 15:"Accidents, pause, barrière de dégel",
+ 16:"Contrôle, train routier, dépannage", 17:"Accidents, permis D, rémunération", 18:"Montée/descente, contrôle technique",
+ 19:"Plaque orange, repos, limiteur", 20:"Statistiques, FIMO, batteries"
+};
+
+const FICHES_ORALES = [
+{n:1,titre:"Conduite dans des conditions atmosphériques difficiles, route de nuit",
+ modeExamen:["Conduite et comportement : pluie, brouillard, vent, neige et verglas, nuit ?","Précautions à prendre avant et pendant le trajet ?","Informations routières ?"],
+ sections:[
+ {t:"Conduite et comportement",pts:[
+  "<span class='imp'>Pluie</span> : réduire la vitesse et respecter la réglementation spécifique, <span class='imp'>augmenter les distances de sécurité</span>, éviter les freinages brusques, utiliser au maximum le <span class='imp'>frein moteur</span>, allumer les feux sauf le(s) brouillard arrière(s), utiliser les accessoires (ventilation, dégivrage des rétroviseurs…).",
+  "<span class='imp'>Brouillard</span> : réduire la vitesse, respecter les distances de sécurité, allumer les <span class='imp'>feux de croisement ou de brouillard</span>, se guider à l'aide du marquage au sol.",
+  "<span class='imp'>Vent</span> : réduire la vitesse, prévoir et éviter les écarts de direction surtout quand des zones abritées et exposées se succèdent (ponts, bâtiments, croisements, dépassements…) et quand le véhicule circule <span class='imp'>à vide</span>.",
+  "<span class='imp'>Neige et verglas</span> : réduire la vitesse, augmenter la distance de sécurité, utiliser les équipements autorisés, commandes souples, respecter la réglementation (<span class='imp'>barrières de dégel</span>). Allumer les feux.",
+  "<span class='imp'>Nuit</span> : les accidents sont <span class='imp'>2 fois plus graves</span> que le jour (vitesse supérieure, manque de visibilité, fatigue, alcool). L'éblouissement altère la vision des couleurs, réduit le champ visuel et diminue l'acuité."]},
+ {t:"Précautions à prendre",pts:[
+  "<span class='imp'>Avant le départ</span> : contrôler l'état, la propreté, le réglage et le fonctionnement des feux, la charge de la batterie ; avoir ampoules de rechange, fusibles, lampe de poche.",
+  "<span class='imp'>Pendant le trajet</span> : pauses plus fréquentes, adapter l'allure à la météo et à l'adhérence, ralentir davantage en virage la nuit, en cas d'éblouissement <span class='imp'>fixer le bord droit de la route</span> le plus loin possible, se méfier du « coup de pompe » au petit matin."]},
+ {t:"Informations routières",pts:[
+  "Internet, CRIR, CNIR, police, gendarmerie, autoroute info, radios… <span class='imp'>24 h/24</span>."]}],
+ memo:["Nuit = accidents 2 fois plus graves","Feux allumés, sauf brouillard arrière sous la pluie","Vent : danger accru à vide et en sortie de zone abritée"]},
+
+{n:2,titre:"Comportement en cas d'accident",
+ modeExamen:["Gestes d'urgence ?","Gestes dangereux ?","Conduite à tenir (accident matériel, constat amiable) ?"],
+ sections:[
+ {t:"Gestes d'urgence",pts:[
+  "En cas d'accident corporel (arrivé le premier ou témoin) : porter le <span class='imp'>gilet de haute visibilité</span> et appliquer les gestes d'urgence : <span class='imp'>PROTEGER – ALERTER – SECOURIR</span>.",
+  "<span class='imp'>Protéger</span> : signaler l'accident aux autres usagers (triangles, feux de détresse), éclairer de nuit.",
+  "<span class='imp'>Alerter</span> : police/gendarmerie, pompiers, borne d'appel, en précisant lieu, gravité, nombre de blessés. Numéros : <span class='imp'>SAMU 15, police 17, pompiers 18, 112</span> (appel unique européen).",
+  "<span class='imp'>Secourir</span> : couvrir les blessés, leur parler, ne pas intervenir sans compétences spécialisées."]},
+ {t:"Gestes dangereux",pts:[
+  "Donner à boire à un blessé.","Effectuer des gestes non maîtrisés.","<span class='imp'>Déplacer un blessé</span> ou enlever le casque d'un motard (sauf nécessité immédiate : incendie, noyade…)."]},
+ {t:"Conduite à tenir",pts:[
+  "Accident matériel : garder calme et courtoisie, <span class='imp'>dégager les lieux</span> dès que possible (encombrement du véhicule lourd), sinon protéger.",
+  "Prévenir son entreprise et rédiger un <span class='imp'>constat amiable</span> (non obligatoire mais fortement recommandé).",
+  "Le constat est de <span class='imp'>format européen</span> : utilisable dans tous les pays de l'Union, rubriques identiques. Recto rempli en présence de l'autre partie, signé par les deux avant séparation ; verso complété individuellement, envoi à l'assureur sous <span class='imp'>5 jours ouvrés</span> (accident matériel)."]}],
+ memo:["PROTEGER – ALERTER – SECOURIR","15 / 17 / 18 / 112","Constat européen, recto signé = plus modifiable"]},
+
+{n:3,titre:"Conduite en montagne ou zones accidentées",
+ modeExamen:["Dangers ?","Précautions ?"],
+ sections:[
+ {t:"Dangers",pts:[
+  "<span class='imp'>Déclivité</span> : risques liés à l'énergie cinétique, augmentation de la vitesse.",
+  "Croisements délicats selon l'infrastructure et le véhicule, trajectoires en virages, autres usagers (déneigement…).",
+  "<span class='imp'>Échauffement des freins</span> si mauvaise utilisation du ralentisseur / frein moteur, surchauffe moteur en montée.",
+  "Neige, brouillard, verglas ; masse importante, nature du chargement."]},
+ {t:"Précautions",pts:[
+  "Réduire et adapter la vitesse à la déclivité, adapter les rapports (<span class='imp'>frein moteur</span>).",
+  "Utiliser correctement <span class='imp'>freins et ralentisseurs</span> (possibilités combinées).",
+  "Posséder les dispositifs antidérapants adaptés (<span class='imp'>chaînes</span>…), s'informer de l'état des routes et de l'ouverture des cols.",
+  "Préférer, si possible, les <span class='imp'>tunnels aux cols</span> ; prévenir (avertisseur sonore, appels feux)."]}],
+ memo:["Frein moteur + ralentisseur en descente","Chaînes selon réglementation","Tunnel plutôt que col"]},
+
+{n:4,titre:"Gestes et postures — accident du travail",
+ modeExamen:["Gestes et postures à adopter ?","Importance des accidents ?","Dangers et risques ?"],
+ sections:[
+ {t:"Gestes et postures à adopter",pts:[
+  "Montée / descente de cabine : risque de chute. <span class='imp'>Ne pas sauter</span>, conserver <span class='imp'>3 points d'appui</span>, descendre face aux marchepieds.",
+  "Principes de manutention : <span class='imp'>dos droit</span>, pieds de part et d'autre, flexion/extension des jambes.",
+  "Vigilance au nettoyage du véhicule, équipements de protection (gants, chaussures de sécurité…), bonne position de conduite, <span class='imp'>ceinture obligatoire</span>."]},
+ {t:"Importance des accidents",pts:[
+  "L'accident du travail survient par le fait ou à l'occasion du travail ; l'accident de trajet (domicile-travail, itinéraire et délai habituels) est aussi un accident du travail.",
+  "Il y a <span class='imp'>13 fois plus d'accidents du travail à l'arrêt qu'en circulation</span> ; exemple : accès en cabine ≈ 10 000 accidents par an."]},
+ {t:"Dangers et risques",pts:[
+  "Manutentions (hernies, écrasement, bâchage/débâchage), matières transportées (brûlures, vapeurs toxiques), conception du véhicule (chute, membre coincé), <span class='imp'>hayons élévateurs</span>, groupes frigorifiques, citernes (ballant), cabines basculantes, portes d'accès."]}],
+ memo:["3 points d'appui, jamais de saut","13 fois plus d'accidents à l'arrêt qu'en circulation"]},
+
+{n:5,titre:"Chargement — Surcharge",
+ modeExamen:["Le chargement : responsabilité, précautions ?","La surcharge : réglementation, masses, sanctions ?"],
+ sections:[
+ {t:"Chargement",pts:[
+  "Le chargement est de la <span class='imp'>responsabilité du conducteur</span> (marchandises).",
+  "Respecter les <span class='imp'>masses maximales</span>, équilibrer, répartir et <span class='imp'>arrimer</span> le chargement.",
+  "Organiser le chargement selon l'itinéraire et les livraisons successives ; adapter la vitesse ; choisir l'itinéraire selon le <span class='imp'>gabarit</span> et les limitations de tonnage.",
+  "Chargement défectueux : déséquilibre, renversement, détérioration du véhicule et de la voirie, obstruction de la visibilité, chute de marchandise, refus de garantie des assureurs."]},
+ {t:"Surcharge",pts:[
+  "La masse réelle ne doit <span class='imp'>jamais dépasser</span> le PTAC (véhicule isolé) ou le PTRA (ensemble).",
+  "Masses inscrites sur le certificat d'immatriculation (<span class='imp'>F2 = PTAC, F3 = PTRA</span>), plaque de tare et de surface, plaque du constructeur, dispositif d'attelage.",
+  "Sanctions : amende (4<sup>e</sup> classe : 90 / 135 / 375 €), prison, <span class='imp'>immobilisation au-delà de 5 % de surcharge</span>."]}],
+ memo:["F2 = PTAC, F3 = PTRA","Immobilisation si surcharge > 5 %","Arrimage = responsabilité du conducteur"]},
+
+{n:6,titre:"Le dépassement",
+ modeExamen:["Précautions avant, pendant et après le dépassement ?","Dangers liés aux dépassements ?","Être dépassé ?","Dispositifs latéraux et arrière de protection ?"],
+ sections:[
+ {t:"Précautions",pts:[
+  "<span class='imp'>Avant</span> : respecter la signalisation et la réglementation (interdiction de dépasser sur la 3<sup>e</sup> voie au-delà de 3,5 t de PTAC ou 7 m de longueur ; interdiction si une voie est couverte de neige), espace libre nécessaire, différence d'allure, inertie, connaître son véhicule, utiliser les avertisseurs.",
+  "<span class='imp'>Pendant</span> : distances latérales et longitudinales, surveillance par rétrovision.",
+  "<span class='imp'>Après</span> : respecter les distances au retour à droite — <span class='imp'>50 m minimum</span> pour PTAC &gt; 3,5 t ou longueur &gt; 7 m (R.412-12) — puis se rabattre."]},
+ {t:"Dangers",pts:[
+  "Accrochage de l'usager dépassé (mauvaise appréciation des distances), mauvaise appréciation des vitesses, <span class='imp'>déport dû au vent</span>."]},
+ {t:"Être dépassé",pts:[
+  "Maintenir son allure (ou ralentir éventuellement), surveiller un déport dû au vent."]},
+ {t:"Dispositifs de protection (BE, C, CE, D1E, DE)",pts:[
+  "<span class='imp'>Dispositifs latéraux</span> : protéger contre la chute d'usagers (deux-roues) vers les roues arrière.",
+  "<span class='imp'>Dispositifs arrière anti-encastrement</span> : protéger contre l'encastrement sous le véhicule."]}],
+ memo:["Pas de dépassement sur la 3e voie (> 3,5 t ou 7 m)","Retour à droite : 50 m minimum","Protège deux-roues : latéral + anti-encastrement"]},
+
+{n:7,titre:"Dynamique du véhicule",
+ modeExamen:["Vitesse ?","Centre de gravité ?","Force centrifuge ?","Adaptation de la conduite ?","Spécifique CE : conduite d'un tracteur routier en solo ?"],
+ sections:[
+ {t:"Vitesse",pts:[
+  "Un véhicule en mouvement accumule de l'<span class='imp'>énergie cinétique</span>, proportionnelle à la <span class='imp'>masse</span> et au <span class='imp'>carré de la vitesse</span> ; elle est « consommée » en déformations lors du choc."]},
+ {t:"Centre de gravité",pts:[
+  "Déterminé par construction, doit être <span class='imp'>le plus bas possible</span> ; varie avec le chargement (chargement haut = centre de gravité haut) ; peut créer des <span class='imp'>effets de ballant</span> et un risque de renversement."]},
+ {t:"Force centrifuge",pts:[
+  "Force qui, en virage, entraîne le véhicule vers l'<span class='imp'>extérieur de la courbe</span> ; varie avec le <span class='imp'>carré de la vitesse</span>, la masse et le rayon de la courbe ; élargit la trajectoire."]},
+ {t:"Adaptation de la conduite",pts:[
+  "Réduire la vitesse selon chargement et rayon de la trajectoire, conduite souple, connaître les <span class='imp'>limitations du groupe lourd</span> et les disques de limitation, véhicule limité à la construction (<span class='imp'>limiteur</span>), bien charger (répartition, arrimage)."]},
+ {t:"Spécifique CE : tracteur en solo",pts:[
+  "Confort réduit, <span class='imp'>freinage réduit</span> (roues arrière sans charge), comportement dégradé, instabilité.",
+  "Respecter la limitation rappelée par les <span class='imp'>disques</span> du tracteur, conduite souple (volant, embrayage, freins, ralentisseur)."]}],
+ memo:["Énergie cinétique ∝ masse × vitesse²","Force centrifuge ∝ vitesse²","CE solo : freinage réduit"]},
+
+{n:8,titre:"Alcool, stupéfiants, médicaments",
+ modeExamen:["Alcool : effets, sanctions ?","Stupéfiants : effets, sanctions ?","Médicaments ?"],
+ sections:[
+ {t:"Alcool",pts:[
+  "Limite : <span class='imp'>0,5 g/L de sang</span> (0,25 mg/L d'air expiré) ; <span class='imp'>0,2 g/L pour le transport en commun</span>.",
+  "Chaque verre (norme débit de boisson) : <span class='imp'>+0,20 à 0,25 g</span> en moyenne. Maximum atteint ½ h à jeun, 1 h au repas. Baisse de <span class='imp'>0,10 à 0,15 g par heure</span>. Aucun « truc » (café, huile…) n'élimine l'alcool plus vite.",
+  "Effets : champ visuel réduit, vision trouble, diminution des réflexes, prise de risque, agressivité, euphorie.",
+  "Sanctions entre 0,5 (0,2 transport en commun) et 0,8 g/L : <span class='imp'>135 € et 6 points</span>. À partir de 0,8 g/L (délit) : 6 points, amende jusqu'à <span class='imp'>4 500 €</span>, immobilisation, suspension voire <span class='imp'>annulation</span> (jusqu'à 3 ans), prison jusqu'à <span class='imp'>2 ans</span>."]},
+ {t:"Stupéfiants",pts:[
+  "Trajectoire moins contrôlée, réaction allongée, vigilance déficiente, <span class='imp'>fausse sensation de sécurité</span>.",
+  "Cannabis seul : risque × <span class='imp'>1,8</span> ; cannabis + alcool : risque × <span class='imp'>14</span>.",
+  "Sanctions : 6 points, amende jusqu'à 4 500 €, immobilisation, suspension/annulation, prison jusqu'à 2 ans ; cumul avec l'alcool : <span class='imp'>3 ans et 9 000 €</span>."]},
+ {t:"Médicaments",pts:[
+  "Lire les notices ou demander conseil à son médecin ; certains sont <span class='imp'>incompatibles avec l'alcool</span> (sur-risque considérable)."]}],
+ memo:["0,5 g/L (0,2 transport en commun)","6 points dès 0,5 g/L","Cannabis + alcool = risque × 14"]},
+
+{n:9,titre:"Éco-conduite et conduite citoyenne",
+ modeExamen:["Éco-conduite : règles de bases ?","Conduite citoyenne : bruit ?","Pollution : précautions, moyens de lutte ?"],
+ sections:[
+ {t:"Éco-conduite",pts:[
+  "Passer les rapports à <span class='imp'>bas régime</span>, utiliser le compte-tours et les programmes de la boîte automatique.",
+  "<span class='imp'>Réguler sa vitesse</span> (80 au lieu de 90), utiliser l'inertie du véhicule, régime le plus bas possible, anticiper, conduite souple, entretenir le véhicule.",
+  "Départ à froid : montée progressive en température, ne pas laisser tourner le moteur à l'arrêt."]},
+ {t:"Conduite citoyenne : bruit",pts:[
+  "Échappement silencieux en bon état, éviter les accélérations intempestives en agglomération, <span class='imp'>couper le moteur au stationnement</span> (attention groupe frigorifique). Sanctions : amende, immobilisation, fourrière."]},
+ {t:"Pollution",pts:[
+  "Pas de fumées nettement teintées ou opaques à l'arrêt (fugitives admises aux changements de régime). Sanctions : amende, immobilisation, fourrière.",
+  "Moyens de lutte : normes <span class='imp'>EURO</span>, motorisations <span class='imp'>SCR / EGR</span>, hybrides, électriques, carburants alternatifs, formations FIMO/FCO, contrôles techniques, transport combiné rail-route."]}],
+ memo:["Rapports courts, régime bas","Régulateur : 80 au lieu de 90","Moteur coupé au stationnement"]},
+
+{n:10,titre:"Porte-à-faux — Angles morts",
+ modeExamen:["Connaissance du véhicule ?","Situations particulières ?","Dangers ?","Précautions ?"],
+ sections:[
+ {t:"Porte-à-faux",pts:[
+  "Distance entre l'<span class='imp'>axe de la roue</span> avant (ou arrière) et l'extrémité du véhicule ; pour une semi-remorque, aussi entre l'axe d'attelage et le <span class='imp'>tablier</span>.",
+  "Situations : virages accentués, changements de direction, manœuvres, passages étroits.",
+  "Dangers : <span class='imp'>renversement de piétons ou deux-roues</span>, accrochages.",
+  "Précautions : observer le balayage (trottoirs), regard vers l'arrière à l'opposé de la direction choisie, <span class='imp'>rétroviseurs</span> primordiaux, placements et trajectoires."]},
+ {t:"Angles morts",pts:[
+  "Zones de <span class='imp'>non visibilité</span> vers l'arrière et sur les côtés, importantes sur véhicules lourds ; variables et changeantes sur un articulé.",
+  "Dangers : collision à l'arrière ou sur les côtés, surtout les <span class='imp'>deux-roues</span> lors des arrêts.",
+  "Précautions : si non-visibilité, sur une aire non ouverte à la circulation, <span class='imp'>descendre et vérifier</span> ; se faire guider ; dispositifs de rétrovision (grand angle, accostage, antéviseur, caméra)."]}],
+ memo:["Porte-à-faux = axe de roue → extrémité","Angles morts : deux-roues en danger","Doute = descendre vérifier (aire privée)"]},
+
+{n:11,titre:"Comportement en tunnels et aux passages à niveau",
+ modeExamen:["Tunnels : conduire en sécurité / en cas d'arrêt, d'urgence, d'incendie ?","Passages à niveau : types, statistiques, précautions ?"],
+ sections:[
+ {t:"Tunnels",pts:[
+  "Avant de s'engager : s'assurer de l'ouverture et des interdictions (internet, gestionnaire, <span class='imp'>PMV</span>), carburant suffisant (Mont Blanc ≈ 12 km).",
+  "Conduire en sécurité : ne pas fumer, enlever les lunettes de soleil, suivre les consignes, écouter la <span class='imp'>radio 107.7</span>, respecter gabarits, accès (produits inflammables, GPL…), <span class='imp'>feux allumés</span>, limitations, interdistance (balisages lumineux bleus).",
+  "Arrêt : distance minimale, <span class='imp'>jamais de demi-tour</span>, lire les PMV, écouter la radio.",
+  "Urgence : emplacements d'arrêt à droite sinon au plus près du trottoir, moteur coupé, <span class='imp'>feux de détresse</span>, prévenir depuis les niches SOS.",
+  "Incendie : s'arrêter immédiatement dès fumées ou flammes, ne pas faire demi-tour ni marche arrière, clé sur le contact, feux de détresse, regagner l'<span class='imp'>abri vert</span> (lampes clignotantes), aider les personnes en difficulté, extincteurs / lances des niches."]},
+ {t:"Passages à niveau",pts:[
+  "Types : sans barrière (accidentologie très élevée), barrière complète ou deux demi-barrières, <span class='imp'>demi-barrière (le plus répandu)</span>.",
+  "Plus de <span class='imp'>18 000 passages à niveau</span> en France ; accidents dus au <span class='imp'>non-respect du code de la route</span> ; 12 décès (ONISR 2011).",
+  "Précautions : inertie, longueur, hauteur, largeur, garde au sol ; trop vite = impossible de s'arrêter, trop lent = les barrières peuvent s'abaisser (alors <span class='imp'>ne jamais s'arrêter</span>, quitte à casser les barrières) ; s'assurer de l'espace suffisant pour <span class='imp'>dégager entièrement</span> le passage à niveau."]}],
+ memo:["107.7 en tunnel","Incendie : abri vert, jamais de demi-tour","PN : ne jamais s'arrêter sur les voies"]},
+
+{n:12,titre:"Systèmes de sécurité et d'aides à la conduite",
+ modeExamen:["Définition ?","Exemples et rôles ?","Dangers ?"],
+ sections:[
+ {t:"Définition",pts:[
+  "Une aide à la conduite est un système de <span class='imp'>sécurité active</span> d'information ou d'assistance : éviter une situation dangereuse, libérer le conducteur de tâches qui atténuent sa vigilance, assister sa perception de l'environnement.",
+  "De la direction assistée au radar de maintien de distance."]},
+ {t:"Exemples et rôles",pts:[
+  "<span class='imp'>ABR</span> (antiblocage : conserver la trajectoire), <span class='imp'>ESP</span> (contrôle de trajectoire), <span class='imp'>AFU</span> (freinage d'urgence), limiteur, radar de distance.",
+  "GPS avec avertisseur de travaux, détecteur de fatigue, avertisseur de déviation de trajectoire, alerte de franchissement de ligne.",
+  "Automatisation : feux automatiques, essuie-vitre automatique, <span class='imp'>régulateur</span> ; aide au démarrage en côte (antipatinage) ; aide au stationnement (radar, caméra de recul)."]},
+ {t:"Dangers",pts:[
+  "S'appuyer intégralement sur les aides : <span class='imp'>baisse de vigilance</span>, perte des repères, absence d'anticipation, endormissement.",
+  "Interface mal conçue, réglages <span class='imp'>en roulant</span>, défaillance surprenante, tentation d'augmenter la prise de risque."]}],
+ memo:["Aide = sécurité ACTIVE","ABR, ESP, AFU, régulateur","Trop d'aide ≠ vigilance"]}
+];
+
+const QUESTIONS_ORALES = {
+1:[["Que faire en cas d'éblouissement de nuit ?","Fixer le bord droit de la route le plus loin possible."],["Sous la pluie, quels feux ne faut-il pas allumer ?","Le(s) feu(x) de brouillard arrière(s)."],["Comment se guider en cas de très mauvaise visibilité (brouillard) ?","À l'aide du marquage au sol."],["Dans quelle situation le vent est-il plus dangereux pour un poids lourd ?","Quand le véhicule circule à vide et quand zones abritées et exposées se succèdent (ponts, bâtiments…)."],["Que contrôler avant un départ de nuit ?","État, propreté, réglage et fonctionnement des feux, charge de la batterie, ampoules de rechange, fusibles, lampe de poche."]],
+2:[["Quels sont les 3 gestes d'urgence ?","Protéger, alerter, secourir."],["Citez les numéros d'urgence utiles.","SAMU 15, police/gendarmerie 17, pompiers 18, 112 (appel unique européen)."],["Citez deux gestes dangereux auprès d'un blessé.","Donner à boire, déplacer le blessé, enlever le casque d'un motard, faire des gestes non maîtrisés."],["Le constat amiable est-il obligatoire ?","Non, mais il est fortement recommandé ; format européen utilisable dans toute l'Union."],["En cas d'accident matériel avec un véhicule lourd, que faire des lieux ?","Dégager les lieux dès que possible (encombrement), sinon protéger."]],
+3:[["Citez deux dangers de la conduite en montagne.","Déclivité (énergie cinétique), échauffement des freins, croisements, virages, neige/verglas, surchauffe moteur…"],["Comment limiter l'échauffement des freins en descente ?","Utiliser correctement frein moteur et ralentisseur, adapter les rapports."],["Quel équipement antidérapant faut-il prévoir selon la réglementation ?","Les chaînes (ou pneus à crampons autorisés)."],["Que préférer si possible : col ou tunnel ?","Le tunnel routier."]],
+4:[["Combien de points d'appui faut-il conserver en descendant de la cabine ?","Trois points d'appui, sans jamais sauter, face aux marchepieds."],["Où y a-t-il le plus d'accidents du travail : à l'arrêt ou en circulation ?","À l'arrêt : 13 fois plus qu'en circulation (accès cabine ≈ 10 000 accidents/an)."],["Qu'est-ce qu'un accident de trajet ?","Un accident sur l'itinéraire et pendant le délai habituel entre la résidence et le travail : c'est un accident du travail."],["Citez un principe de manutention.","Dos droit, pieds de part et d'autre pour l'équilibre, flexion/extension des jambes."]],
+5:[["Qui est responsable du chargement (marchandises) ?","Le conducteur."],["Que signifie la case F2 du certificat d'immatriculation ?","Le PTAC (F3 = PTRA)."],["À partir de quel taux de surcharge le véhicule peut-il être immobilisé ?","Au-delà de 5 % de surcharge."],["Où trouve-t-on les masses maximales du véhicule ?","Certificat d'immatriculation (F2/F3), plaque de tare et de surface, plaque du constructeur, dispositif d'attelage."],["Citez deux risques d'un chargement défectueux.","Déséquilibre, renversement, chute de la marchandise, obstruction de la visibilité, détérioration de la voirie, refus de garantie des assureurs."]],
+6:[["Pour quels véhicules le dépassement est-il interdit sur la troisième voie d'autoroute ?","Véhicules de plus de 3,5 t de PTAC ou ensembles de plus de 7 m de longueur."],["Quelle distance minimale faut-il respecter avant de se rabattre à droite après un dépassement ?","50 m minimum (PTAC > 3,5 t ou longueur > 7 m, article R.412-12)."],["Que faire quand on est dépassé ?","Maintenir son allure (ou ralentir éventuellement) et surveiller un déport dû au vent."],["À quoi servent les dispositifs latéraux de protection ?","À protéger les deux-roues contre la chute sous les roues arrière (les dispositifs arrière protègent contre l'encastrement)."]],
+7:[["De quoi l'énergie cinétique est-elle proportionnelle ?","À la masse du véhicule et au carré de la vitesse."],["Où doit se situer le centre de gravité ?","Le plus bas possible ; il varie selon le chargement."],["Qu'est-ce que la force centrifuge ?","La force qui entraîne le véhicule vers l'extérieur de la courbe en virage ; elle varie avec le carré de la vitesse, la masse et le rayon."],["Quelles sont les particularités d'un tracteur routier conduit en solo (CE) ?","Confort réduit, freinage réduit (roues arrière sans charge), comportement dégradé, instabilité."],["Sur un tracteur solo, quelle vitesse respecter ?","Celle de la réglementation, rappelée par les disques apposés sur le tracteur."]],
+8:[["Quel est le taux d'alcool limite au volant ?","0,5 g/L de sang (0,25 mg/L d'air expiré) ; 0,2 g/L pour le transport en commun."],["De combien un verre standard fait-il monter l'alcoolémie ?","D'environ 0,20 à 0,25 g/L."],["L'alcoolémie baisse-t-elle plus vite avec du café ?","Non, aucun truc ne fonctionne : elle baisse de 0,10 à 0,15 g/L par heure."],["Quelles sanctions entre 0,5 et 0,8 g/L ?","Amende de 135 € et retrait de 6 points."],["Quel est le risque avec du cannabis associé à l'alcool ?","Le risque d'accident est multiplié par 14 (cannabis seul : × 1,8)."]],
+9:[["Citez trois règles d'éco-conduite.","Passer les rapports à bas régime, réguler sa vitesse (80 au lieu de 90), utiliser l'inertie, anticiper, entretenir le véhicule."],["Que faire du moteur lors d'un stationnement ?","Le couper (bruit et pollution)."],["Que sont les normes EURO ?","Des directives européennes limitant les émissions polluantes des véhicules."],["Citez deux technologies de dépollution citées.","SCR (réduction catalytique sélective), EGR (recyclage des gaz d'échappement), hybrides, électriques."]],
+10:[["Qu'est-ce que le porte-à-faux ?","La distance entre l'axe de la roue avant (ou arrière) et l'extrémité du véhicule (pour une semi : aussi axe d'attelage → tablier)."],["Dans quelles situations le porte-à-faux est-il dangereux ?","Virages accentués, changements de direction, manœuvres, passages étroits : renversement de piétons/deux-roues, accrochages."],["Que faire en cas de non-visibilité (angles morts) sur une aire non ouverte à la circulation ?","Descendre du véhicule et aller vérifier l'espace libre."],["Citez deux dispositifs de rétrovision.","Rétroviseur grand angle, d'accostage, antéviseur, caméra de recul."]],
+11:[["Quelle fréquence radio écouter en tunnel ?","107.7 (ou radios locales)."],["En cas d'incendie dans un tunnel, où se réfugier ?","Dans un abri vert signalé par des lampes clignotantes, sans jamais faire demi-tour ni marche arrière."],["Combien de passages à niveau en France environ ?","Plus de 18 000."],["Que faire si les barrières s'abaissent pendant le franchissement ?","Ne jamais s'arrêter, continuer, quitte à casser les barrières."],["Quelle vérification faire avant de s'engager sur un passage à niveau ?","S'assurer d'un espace suffisant pour dégager entièrement le passage à niveau."]],
+12:[["Qu'est-ce qu'une aide à la conduite ?","Un système de sécurité active d'information ou d'assistance : éviter une situation dangereuse, alléger les tâches du conducteur, assister sa perception."],["Que fait l'ABR (ABS) ?","Il évite le blocage des roues au freinage brusque : le conducteur conserve sa trajectoire."],["Que fait l'ESP ?","Il aide au contrôle de trajectoire (stabilisateur électronique)."],["Citez deux dangers des aides à la conduite.","Baisse de vigilance si on s'y fie à 100 %, réglages en roulant, interface envahissante, défaillance, sur-confiance."],["Que permet l'AFU ?","D'utiliser la puissance maximale du système de freinage en urgence."]]
+};
+
+let pile = [], categorie = 'C', modeCourant = null, ficheCourante = 0;
+let examQuestions = [], quizIndex = 0, quizOk = 0, quizTotal = 0, corrigeExam = false, chronoId = null;
+let pileOral = [], idxOral = 0, oralEnCours = false;
+
+const $ = id => document.getElementById(id);
+const pileEcrans = [];
+function aller(id){ pileEcrans.push(document.querySelector('.ecran.actif').id); document.querySelectorAll('.ecran').forEach(e=>e.classList.remove('actif')); $(id).classList.add('actif'); window.scrollTo(0,0); }
+function retour(){ if(!pileEcrans.length) return; const prev = pileEcrans.pop(); document.querySelectorAll('.ecran').forEach(e=>e.classList.remove('actif')); $(prev).classList.add('actif'); window.scrollTo(0,0); }
+function ouvrirVoile(){ const ul1=$('liste-participants'), ul2=$('liste-participants-voile'); ul1.innerHTML=''; ul2.innerHTML=''; PARTICIPANTS.forEach(p=>{ ul1.insertAdjacentHTML('beforeend','<li>'+p+'</li>'); ul2.insertAdjacentHTML('beforeend','<li>'+p+'</li>'); }); $('voile-credits').classList.add('ouvert'); }
+function fermerVoile(){ $('voile-credits').classList.remove('ouvert'); }
+function ouvrirCredits(){ aller('ecran-credits'); ouvrirVoile(); }
+
+function norm(s){
+  if(s==null) return '';
+  s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  s = s.replace(/km\s*\/\s*h/g,'kmh').replace(/km\s*h/g,'kmh');
+  s = s.replace(/[^a-z0-9]/g,'');
+  const syn = {'oui':'vrai','vrai':'vrai','non':'faux','faux':'faux'};
+  if(syn[s]) return syn[s];
+  return s;
+}
+function egaux(user, officiel){
+  if(officiel === '__ILLU__') return false;
+  const a = norm(user), b = norm(officiel);
+  if(!a) return false;
+  if(a === b) return true;
+  const na = parseFloat(a.replace(',','.')), nb = parseFloat(b.replace(',','.'));
+  if(!isNaN(na) && !isNaN(nb) && /^[\d.,\s]*[a-z]*$/.test(a) && /^[\d.,\s]*[a-z]*$/.test(b) && na === nb) return true;
+  return false;
+}
+function points(score){ return score>=9?3:score>=7?2:score==6?1:score==5?0:'E'; }
+function textePoints(p){ return p==='E' ? 'ÉLIMINATOIRE (E)' : p + ' point' + (p>1?'s':''); }
+function cleScore(cat,f){ return 'score_'+cat+'_'+f; }
+function lireScore(cat,f){ try{ return JSON.parse(localStorage.getItem(cleScore(cat,f))) || null; }catch(e){ return null; } }
+function enregistrerScore(cat,f,n){
+  const pts = points(n);
+  const ancien = lireScore(cat,f);
+  if(!ancien || n > ancien.n || (n === ancien.n && pts !== 'E' && ancien.pts === 'E')){
+    localStorage.setItem(cleScore(cat,f), JSON.stringify({n:n, pts:pts, date:new Date().toLocaleDateString('fr-FR')}));
+  }
+}
+function estVF(q){ return /vrai ou faux\s?\?/i.test(q); }
+
+function remplirParticipants(){ const ul=$('liste-participants'); ul.innerHTML=''; PARTICIPANTS.forEach(p=>ul.insertAdjacentHTML('beforeend','<li>'+p+'</li>')); }
+remplirParticipants();
+
+function ouvrirReponses(){ aller('ecran-reponses-cat'); }
+function choisirReponses(cat){
+  categorie = cat;
+  $('titre-reponses').textContent = 'Corrigé — catégorie ' + cat;
+  const cible = $('liste-reponses'); cible.innerHTML = '';
+  for(let f=1; f<=20; f++){
+    const lignes = DATA[cat][String(f)].map(paire =>
+      '<div class="ligne-qr"><div class="q">'+paire[0]+'</div><div class="r'+(paire[1]==='__ILLU__'?' illu':'')+'">→ '+(paire[1]==='__ILLU__'?'réponse en image dans le document officiel (question illustrée à l\'examen)':paire[1])+'</div></div>'
+    ).join('');
+    cible.insertAdjacentHTML('beforeend',
+      '<div class="accordeon"><button onclick="this.parentNode.classList.toggle(\'ouvert\')"><span>Fiche '+f+'</span><span class="badge">10 questions</span></button><div class="contenu">'+lignes+'</div></div>');
+  }
+  aller('ecran-reponses');
+}
+
+function choisirCategorie(cat){ categorie = cat; $('titre-mode').textContent = 'Question écrite ' + cat; aller('ecran-mode'); }
+
+function demarrerQuiz(){
+  modeCourant = 'quiz';
+  const toutes = [];
+  for(let f=1; f<=20; f++) DATA[categorie][String(f)].forEach((p,i)=>toutes.push({f:f,q:i,qtext:p[0],rep:p[1]}));
+  for(let i=toutes.length-1; i>0; i--){ const j = Math.floor(Math.random()*(i+1)); [toutes[i],toutes[j]]=[toutes[j],toutes[i]]; }
+  pile = toutes; quizIndex = 0; quizOk = 0; quizTotal = 0;
+  $('titre-quiz').textContent = 'Quiz — catégorie ' + categorie;
+  aller('ecran-quiz');
+  afficherQuiz();
+}
+function afficherQuiz(){
+  if(quizIndex >= pile.length){ $('zone-quiz').innerHTML = '<div class="qcm-carte"><div class="qcm-question">Quiz terminé ! Vous avez fait le tour des '+pile.length+' questions de la catégorie '+categorie+'.</div><button class="bouton" onclick="demarrerQuiz()">Recommencer</button></div>'; $('score-quiz').textContent = 'Score : ' + quizOk + ' / ' + quizTotal; return; }
+  const item = pile[quizIndex];
+  const vf = estVF(item.qtext);
+  $('zone-quiz').innerHTML =
+    '<div class="qcm-carte"><div class="qcm-num">Question ' + (quizIndex+1) + ' / ' + pile.length + ' — catégorie ' + categorie + '</div>' +
+    '<div class="qcm-question">' + item.qtext + '</div>' +
+    '<p class="qcm-illu">Question illustrée à l\'examen : raisonnez à partir de la situation décrite.</p>' +
+    '<div class="qcm-rep" id="quiz-rep" style="display:none;"></div>' +
+    (vf ?
+      '<div class="vf"><button class="bouton" onclick="repondreQuiz(\'VRAI\')">VRAI</button><button class="bouton secondaire" onclick="repondreQuiz(\'FAUX\')">FAUX</button></div>' :
+      '<input class="champ-rep" id="quiz-champ" placeholder="Votre réponse…" autocomplete="off">' +
+      '<button class="bouton" style="margin-top:10px;" onclick="repondreQuiz()">Corriger</button>') +
+    '</div>';
+  majScoreQuiz();
+  $('btn-continuer-quiz').disabled = true;
+  const champ = $('quiz-champ'); if(champ){ champ.focus(); champ.addEventListener('keydown', e=>{ if(e.key==='Enter') repondreQuiz(); }); }
+}
+function repondreQuiz(donnee){
+  const item = pile[quizIndex];
+  const champ = $('quiz-champ');
+  const user = donnee || (champ ? champ.value : '');
+  if(!user.trim()) return;
+  const ok = egaux(user, item.rep);
+  if(ok) quizOk++;
+  quizTotal++;
+  const rep = $('quiz-rep');
+  rep.style.display = 'block';
+  if(item.rep === '__ILLU__'){
+    rep.innerHTML = (ok ? '<span class="bonne-rep">✔ Réponse acceptée</span>' :
+      '<span class="rep-user-barré">' + user + '</span><br>') +
+      '<span>Réponse officielle en image dans le document — vérifiez auprès de votre formateur.</span>';
+  } else if(ok){
+    rep.innerHTML = '<span class="bonne-rep">✔ ' + item.rep + '</span>';
+  } else {
+    rep.innerHTML = '<span class="bonne-rep">' + item.rep + '</span><br><span class="rep-user-barré">' + user + '</span>';
+  }
+  document.querySelectorAll('#zone-quiz .vf .bouton, #zone-quiz > .qcm-carte > .bouton').forEach(b=>b.disabled=true);
+  if(champ){ champ.disabled = true; }
+  majScoreQuiz();
+  $('btn-continuer-quiz').disabled = false;
+  $('btn-continuer-quiz').textContent = (quizIndex+1 >= pile.length) ? 'Terminer' : 'Continuer';
+}
+function majScoreQuiz(){ $('score-quiz').innerHTML = 'Score : <span class="pts">' + quizOk + ' / ' + quizTotal + '</span>'; }
+function quizSuivant(){ quizIndex++; afficherQuiz(); }
+function quitterQuiz(){ chronoStop(); retour(); }
+
+function ouvrirFichesExam(){
+  $('titre-fiches').textContent = 'Choisir une fiche — catégorie ' + categorie;
+  const g = $('grille-fiches'); g.innerHTML = '';
+  for(let f=1; f<=20; f++){
+    const s = lireScore(categorie, f);
+    const badge = s ? (s.pts==='E' ? '<div class="score elim">E — '+s.n+'/10</div>' : '<div class="score">'+s.n+'/10 — '+s.pts+' pt'+(s.pts>1?'s':'')+'</div>') : '';
+    g.insertAdjacentHTML('beforeend','<div class="carte-fiche" onclick="demarrerExamen('+f+')"><div class="num">F'+f+'</div><div class="titre">'+(TITRES_FICHES[f]||'')+'</div>'+badge+'</div>');
+  }
+  aller('ecran-fiches');
+}
+</script>
+<script>
+function ouvrirFichesExam(){
+  $('titre-fiches').textContent = 'Choisir une fiche — catégorie ' + categorie;
+  const g = $('grille-fiches'); g.innerHTML = '';
+  for(let f=1; f<=20; f++){
+    const s = lireScore(categorie, f);
+    const badge = s ? (s.pts==='E' ? '<div class="score elim">E — '+s.n+'/10</div>' : '<div class="score">'+s.n+'/10 — '+s.pts+' pt'+(s.pts>1?'s':'')+'</div>') : '';
+    g.insertAdjacentHTML('beforeend','<div class="carte-fiche" onclick="demarrerExamen('+f+')"><div class="num">F'+f+'</div><div class="titre">'+(TITRES_FICHES[f]||'')+'</div>'+badge+'</div>');
+  }
+  aller('ecran-fiches');
+}
+</script>
+<script>
+function demarrerExamen(f){
+  modeCourant = 'examen'; ficheCourante = f; corrigeExam = false;
+  examQuestions = DATA[categorie][String(f)].map((p,i)=>({qtext:p[0], rep:p[1], user:'', corrige:false, ok:false}));
+  $('titre-examen').textContent = 'Fiche ' + f + ' — catégorie ' + categorie;
+  const cont = $('scroll-questions'); cont.innerHTML = '';
+  examQuestions.forEach((it,i)=>{
+    const vf = estVF(it.qtext);
+    const slide = document.createElement('div'); slide.className='slide';
+    slide.innerHTML =
+      '<div class="qcm-carte"><div class="qcm-num">Fiche '+f+' — Question '+(i+1)+' / 10</div>' +
+      '<div class="qcm-question">'+it.qtext+'</div>' +
+      '<div class="qcm-illu">Question illustrée à l\'examen : raisonnez à partir de la situation décrite.</div>' +
+      '<div class="zone-rep" id="zone-'+i+'">' +
+      (vf ?
+        '<div class="vf"><button class="bouton" onclick="choisirVF('+i+',this,\'VRAI\')">VRAI</button><button class="bouton secondaire" onclick="choisirVF('+i+',this,\'FAUX\')">FAUX</button></div>' :
+        '<input class="champ-rep" id="champ-'+i+'" placeholder="Votre réponse…" autocomplete="off">') +
+      '</div></div>';
+    cont.appendChild(slide);
+  });
+  $('score-examen').textContent = '';
+  $('btn-corriger-examen').style.display = '';
+  $('btn-continuer-examen').style.display = 'none';
+  aller('ecran-examen');
+  majPosition();
+  cont.scrollLeft = 0;
+  chronoStart();
+}
+function choisirVF(i, btn, val){
+  examQuestions[i].user = val;
+  btn.parentNode.querySelectorAll('.bouton').forEach(b=>{ b.style.outline=''; });
+  btn.style.outline = '3px solid #f97316';
+}
+function majPosition(){
+  const cont = $('scroll-questions');
+  const i = Math.round(cont.scrollLeft / cont.clientWidth);
+  $('position-slide').textContent = 'Question ' + (Math.min(10, i+1)) + ' / 10';
+  $('btn-prev').disabled = i<=0;
+  $('btn-next').disabled = i>=9;
+}
+function slideNav(d){
+  const cont = $('scroll-questions');
+  cont.scrollBy({left: d*cont.clientWidth, behavior:'smooth'});
+  setTimeout(majPosition, 350);
+}
+$('scroll-questions').addEventListener('scroll', majPosition);
+
+function chronoStart(){
+  let reste = 360;
+  chronoStop();
+  const aff = ()=>{ const m = Math.floor(reste/60), s = reste%60; $('chrono').textContent = m + ':' + String(s).padStart(2,'0'); $('chrono').classList.toggle('alerte', reste<=30); };
+  aff();
+  chronoId = setInterval(()=>{ reste--; aff(); if(reste<=0){ chronoStop(); corrigerExamen(true); } }, 1000);
+}
+function chronoStop(){ if(chronoId){ clearInterval(chronoId); chronoId=null; } $('chrono').classList.remove('alerte'); }
+function quitterExamen(){ chronoStop(); retour(); }
+
+function corrigerExamen(tempsEcoule){
+  if(corrigeExam) return;
+  corrigeExam = true;
+  chronoStop();
+  let bonnes = 0;
+  examQuestions.forEach((it,i)=>{
+    const champ = $('champ-'+i);
+    if(champ && !it.user) it.user = champ.value;
+    it.corrige = true;
+    it.ok = egaux(it.user, it.rep);
+    if(it.ok) bonnes++;
+    const zone = $('zone-'+i);
+    if(zone){
+      let html = '';
+      if(it.rep === '__ILLU__'){
+        html = it.ok ? '<div class="resultat-ligne ok"><span class="bonne-rep">✔ Réponse acceptée</span></div><div class="resultat-ligne">Réponse officielle en image dans le document — vérifiez auprès de votre formateur.</div>'
+                    : '<div class="resultat-ligne ko"><span class="rep-user-barré">'+(it.user||'pas de réponse')+'</span><br><span>Réponse officielle en image dans le document — vérifiez auprès de votre formateur.</span></div>';
+      } else if(it.ok){
+        html = '<div class="resultat-ligne ok"><span class="bonne-rep">✔ '+it.rep+'</span></div>';
+      } else {
+        html = '<div class="resultat-ligne ko"><span class="bonne-rep">'+it.rep+'</span><br><span class="rep-user-barré">'+(it.user||'pas de réponse')+'</span></div>';
+      }
+      zone.innerHTML = html;
+    }
+  });
+  enregistrerScore(categorie, ficheCourante, bonnes);
+  const p = points(bonnes);
+  $('score-examen').innerHTML = 'Résultat : <span class="pts">' + bonnes + '/10</span> — ' +
+    (p==='E' ? '<span class="elim">ÉLIMINATOIRE (E)</span>' : textePoints(p)) +
+    (tempsEcoule ? '<br>⏱ Temps écoulé !' : '');
+  $('btn-corriger-examen').style.display = 'none';
+  $('btn-continuer-examen').style.display = '';
+}
+function finExamen(){ retour(); }
+
+function remplirCours(){
+  const cible = $('liste-cours'); cible.innerHTML = '';
+  FICHES_ORALES.forEach(f=>{
+    const pts = f.memo.map(m=>'<li>'+m+'</li>').join('');
+    cible.insertAdjacentHTML('beforeend',
+      '<div class="carte-fiche" onclick="ouvrirCours('+f.n+')"><div class="num">F'+f.n+'</div><div class="titre">'+f.titre+'</div></div>');
+  });
+}
+function ouvrirCours(n){
+  const f = FICHES_ORALES[n-1];
+  $('titre-cours-fiche').textContent = 'Fiche orale ' + f.n;
+  let html = '<div class="fiche-cours"><h2>Fiche ' + f.n + ' — ' + f.titre + '</h2>';
+  f.sections.forEach(s=>{
+    html += '<h3>' + s.t + '</h3><ul>';
+    s.pts.forEach(p=>{ html += '<li>' + p + '</li>'; });
+    html += '</ul>';
+  });
+  html += '<div class="memo"><h4>Mémo exam — à retenir</h4><ul>' + f.memo.map(m=>'<li>'+m+'</li>').join('') + '</ul></div>';
+  html += '<div class="mode-examen"><h4>Mode examen — ce que l\'examinateur vous demandera</h4><ol>' + f.modeExamen.map(q=>'<li>'+q+'</li>').join('') + '</ol></div>';
+  html += '</div>';
+  $('contenu-cours-fiche').innerHTML = html;
+  aller('ecran-oral-cours-fiche');
+}
+function remplirGrilleOral(){
+  const g = $('grille-oral-fiches'); g.innerHTML = '';
+  FICHES_ORALES.forEach(f=>{
+    g.insertAdjacentHTML('beforeend','<div class="carte-fiche" onclick="demarrerOral('+f.n+')"><div class="num">F'+f.n+'</div><div class="titre">'+f.titre+'</div></div>');
+  });
+}
+function demarrerOral(f){
+  pileOral = [];
+  const sources = f===0 ? FICHES_ORALES : [FICHES_ORALES[f-1]];
+  sources.forEach(fo=>{
+    QUESTIONS_ORALES[fo.n].forEach(qr=>pileOral.push({f:fo.n, q:qr[0], r:qr[1]}));
+    fo.modeExamen.forEach(q=>pileOral.push({f:fo.n, q:q, r:'Voir la fiche ' + fo.n + ' (mode Cours) — c\'est la question exacte de l\'examinateur.'}));
+  });
+  for(let i=pileOral.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pileOral[i],pileOral[j]]=[pileOral[j],pileOral[i]]; }
+  idxOral = 0; oralEnCours = true;
+  $('titre-oral-question').textContent = f===0 ? 'Questions orales — mélange' : 'Fiche orale ' + f;
+  aller('ecran-oral-question');
+  afficherOral();
+}
+function afficherOral(){
+  if(idxOral >= pileOral.length){ idxOral = 0; }
+  const it = pileOral[idxOral];
+  $('oral-progression').textContent = 'Fiche ' + it.f + ' — question ' + (idxOral+1) + ' / ' + pileOral.length;
+  $('oral-q').textContent = it.q;
+  const r = $('oral-r'); r.classList.remove('visible');
+  $('btn-voir-oral').style.display = '';
+}
+function voirReponseOrale(){ $('oral-r').textContent = pileOral[idxOral].r; $('oral-r').classList.add('visible'); $('btn-voir-oral').style.display='none'; }
+function oralNav(d){ idxOral = (idxOral + d + pileOral.length) % pileOral.length; afficherOral(); }
+
+remplirCours();
+remplirGrilleOral();
+</script>
+</body>
+</html>
